@@ -1,6 +1,6 @@
 // Injects theme-aware contrast for Allure 3 timeline slider labels.
 
-import { readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 const root = process.argv[2];
@@ -27,7 +27,11 @@ async function findDirectories(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
   const found = [];
   for (const entry of entries) {
-    if (entry.isDirectory() && entry.name !== ".git" && entry.name !== "node_modules") {
+    if (
+      entry.isDirectory() &&
+      entry.name !== ".git" &&
+      entry.name !== "node_modules"
+    ) {
       const child = join(dir, entry.name);
       found.push(child);
       found.push(...(await findDirectories(child)));
@@ -40,9 +44,14 @@ async function inject(indexPath) {
   let html = await readFile(indexPath, "utf8");
   if (html.includes("allure-timeline-theme.css")) return false;
 
+  // Allure's own asset folder is where the generated index.html already looks
+  // for stylesheets, but its name is Allure's call, not ours, so the folder is
+  // created rather than assumed.
   const dir = dirname(indexPath);
+  await mkdir(join(dir, "assets"), { recursive: true });
   await writeFile(join(dir, "assets", "allure-timeline-theme.css"), CSS);
-  const link = '    <link rel="stylesheet" href="assets/allure-timeline-theme.css">\n';
+  const link =
+    '    <link rel="stylesheet" href="assets/allure-timeline-theme.css">\n';
 
   if (html.includes("<!-- allure-core-head:start -->")) {
     html = html.replace(
@@ -71,4 +80,6 @@ for (const dir of dirs) {
     if (error.code !== "ENOENT") throw error;
   }
 }
-console.log(`Injected theme-aware Allure timeline contrast into ${changed} report index files.`);
+console.log(
+  `Injected theme-aware Allure timeline contrast into ${changed} report index files.`,
+);

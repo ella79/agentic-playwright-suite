@@ -626,6 +626,16 @@ jobs:
           yarn allure generate results/visual --clean -o allure-report/visual
           yarn allure generate results/api --clean -o allure-report/api
 
+      # Allure 3 paints the timeline's duration slider labels in a fixed colour
+      # that reads as grey-on-grey in one of the two themes. The report is
+      # generated, not authored, so the only place to correct it is after
+      # generation: this adds a stylesheet that picks the label colour from the
+      # theme the viewer is actually in. It runs here, before the metrics page
+      # and the Playwright report are written, so it only touches the four
+      # generated Allure reports.
+      - name: Fix the Allure timeline label contrast
+        run: node utils/scripts/inject-allure-timeline-theme.mjs allure-report
+
       - name: Collect JSON reports
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
