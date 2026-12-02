@@ -249,6 +249,34 @@ async function hardenPage(page: Page): Promise<void> {
     },
   );
 
+  /**
+   * The host answers HTTP 200 with "This website is under heavy load (queue
+   * full)" in place of the page it was asked for while it is shedding load, so
+   * `response.ok()` cannot see it and a case goes on to assert against an
+   * error page: 3 of the 4 failures in the WebKit run of 169, and why the
+   * suite failed a different case on every run while the assertions themselves
+   * were never wrong.
+   *
+   * A handler rather than a route: Playwright runs it before every
+   * actionability check and before every auto-waiting assertion, which is what
+   * reaches a listing arrived at by clicking, where no `goto` of ours runs.
+   * And `reload` is a real navigation, so the session the application
+   * establishes survives it — replacing the response instead, through
+   * `route.fulfill`, drops its `Set-Cookie` and breaks every case that signs
+   * in through the form.
+   *
+   * Playwright waits for the notice to be gone before letting the assertion
+   * continue, so a reload that lands on the real page ends the handler; a host
+   * that keeps shedding fails the case on its own timeout, which is the honest
+   * outcome.
+   */
+  await page.addLocatorHandler(
+    page.getByRole("heading", { name: /under heavy load/i }),
+    async () => {
+      await page.reload({ waitUntil: "domcontentloaded" });
+    },
+  );
+
   // One retry on a cart write the host sheds with a 5xx; a broken endpoint
   // still fails twice.
   await page.route(CART_WRITE_ENDPOINTS, async (route, request) => {
