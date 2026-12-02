@@ -626,7 +626,7 @@ jobs:
           yarn allure generate results/visual --clean -o allure-report/visual
           yarn allure generate results/api --clean -o allure-report/api
 
-      # Allure 3 paints the timeline's duration slider labels in a fixed colour
+      # Allure paints the timeline's duration slider labels in a fixed colour
       # that reads as grey-on-grey in one of the two themes. The report is
       # generated, not authored, so the only place to correct it is after
       # generation: this adds a stylesheet that picks the label colour from the

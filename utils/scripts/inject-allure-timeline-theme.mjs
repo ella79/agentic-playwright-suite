@@ -1,4 +1,4 @@
-// Injects theme-aware contrast for Allure 3 timeline slider labels.
+// Injects theme-aware contrast for the Allure timeline slider labels.
 
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
