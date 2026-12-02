@@ -1,1 +1,1 @@
-{"reportName":"Visual Regression","testRuns":[],"statistic":{"failed":0,"broken":0,"skipped":0,"passed":33,"unknown":0,"total":33},"time":{"start":1796193817674,"stop":1796194090086,"duration":272412,"minDuration":1103,"maxDuration":20320,"sumDuration":187476}}
+{"reportName":"Visual Regression","testRuns":[],"statistic":{"failed":5,"broken":2,"skipped":0,"passed":26,"unknown":0,"total":33},"time":{"start":1796202902994,"stop":1796203431898,"duration":528904,"minDuration":1642,"maxDuration":33896,"sumDuration":309720}}

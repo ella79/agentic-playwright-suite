@@ -1,2 +1,4 @@
 "BROKEN","CATEGORY","FAILED","PASSED","SKIPPED","UNKNOWN"
-"0","Flaky","0","3","0","0"
+"0","Assertion failed","3","0","0","0"
+"2","Timed out waiting for state","2","0","0","0"
+"0","Flaky","0","4","0","0"
