@@ -1,1 +1,1 @@
-{"name":"Agentic Playwright Suite","stats":{"failed":10,"broken":5,"skipped":0,"passed":81,"unknown":0,"total":96},"status":"failed","duration":621840,"createdAt":1796203499727,"plugin":"Allure2","meta":{"reportId":"a3c79135-03aa-48f5-af88-9cfce0868866","singleFile":false}}
+{"name":"Agentic Playwright Suite","stats":{"failed":0,"broken":0,"skipped":0,"passed":96,"unknown":0,"total":96},"status":"passed","duration":136772,"createdAt":1796218297491,"plugin":"Allure2","meta":{"reportId":"0969a395-5d63-415f-9e7d-9e9088f885d9","singleFile":false}}
