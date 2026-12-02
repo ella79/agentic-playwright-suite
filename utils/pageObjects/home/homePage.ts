@@ -97,33 +97,51 @@ export class HomePage extends BaseAppPage {
     await this.goto(url.home, this.featuresItemsHeading);
   }
 
-  // `#slider-carousel` carries `data-ride="carousel"`, verified live, so
-  // Bootstrap's own data-api auto-initializes it on the window `load` event
-  // and starts rotating it on a timer; left running, the slide a screenshot
-  // resolved to can lose its `.active` class mid-capture. jQuery's own
-  // `.carousel("pause")` doesn't help: called while a transition is already
-  // under way, it forces that transition to finish through a synthetic event
-  // rather than waiting for it, which leaves the slide invisible for good
-  // instead of just paused. Verified live. Clearing the plugin instance's own
-  // interval handle directly, the moment the instance exists and before its
-  // first tick, avoids ever touching an in-progress transition.
   async pauseHeroCarousel(): Promise<void> {
+    await this.pauseCarousel("#slider-carousel");
+  }
+
+  /**
+   * The recommended items strip is a second Bootstrap carousel, the same
+   * mechanism as the hero one above and with the same 5 second interval,
+   * verified live. Its second slide is the one the markup ships `.active`, so a
+   * capture taken before the first tick holds that slide and the baseline is of
+   * it; a run that reaches the screenshot later than five seconds after load —
+   * which CI does under parallel load — captures the first slide's products
+   * instead, a different set of photographs in the same frame. That is the 13%
+   * of pixels VR-06 reported differing before it passed on the retry.
+   */
+  async pauseRecommendedItemsCarousel(): Promise<void> {
+    await this.pauseCarousel("#recommended-item-carousel");
+  }
+
+  // Both carousels carry `data-ride="carousel"`, verified live, so Bootstrap's
+  // own data-api auto-initializes them on the window `load` event and starts
+  // rotating them on a timer; left running, the slide a screenshot resolved to
+  // can lose its `.active` class mid-capture. jQuery's own `.carousel("pause")`
+  // doesn't help: called while a transition is already under way, it forces
+  // that transition to finish through a synthetic event rather than waiting for
+  // it, which leaves the slide invisible for good instead of just paused.
+  // Verified live. Clearing the plugin instance's own interval handle directly,
+  // the moment the instance exists and before its first tick, avoids ever
+  // touching an in-progress transition.
+  private async pauseCarousel(selector: string): Promise<void> {
     type CarouselInstance = { interval: number | null };
     type CarouselJQuery = (selector: string) => {
       data(key: string): CarouselInstance | undefined;
     };
-    await this.page.waitForFunction(() => {
+    await this.page.waitForFunction((carousel) => {
       const jq = (window as unknown as { jQuery?: CarouselJQuery }).jQuery;
-      return jq?.("#slider-carousel").data("bs.carousel") !== undefined;
-    });
-    await this.page.evaluate(() => {
+      return jq?.(carousel).data("bs.carousel") !== undefined;
+    }, selector);
+    await this.page.evaluate((carousel) => {
       const jq = (window as unknown as { jQuery: CarouselJQuery }).jQuery;
-      const instance = jq("#slider-carousel").data("bs.carousel");
+      const instance = jq(carousel).data("bs.carousel");
       if (instance?.interval) {
         clearInterval(instance.interval);
         instance.interval = null;
       }
-    });
+    }, selector);
   }
 
   /**

@@ -176,6 +176,50 @@ export abstract class BaseAppPage {
     await this.settledBoundingBoxes([locator]);
   }
 
+  /**
+   * The clip rectangle for a capture of one element, snapped to whole pixels.
+   *
+   * An element screenshot of this site cannot be made size-stable. Playwright
+   * derives its rectangle from the enclosing integer rect of the element's own
+   * box in *document* coordinates — `boundingBox().y` plus `window.scrollY` —
+   * so the image's height is `ceil(y + height) - floor(y)` and not a function
+   * of the height alone. Every box here is fractional: the review tab measures
+   * 384.39 tall and the recommended items strip 466-and-change, verified live
+   * at this suite's own viewport. The integer height therefore flips by one the
+   * moment those two fractions cross an integer together, and
+   * `toHaveScreenshot` rejects a size mismatch before it compares a single
+   * pixel, whatever `maxDiffPixelRatio` allows. VR-06 and VR-23 both failed on
+   * exactly one pixel of height and then passed on the retry.
+   *
+   * A clip is the way out, because Playwright only clamps a clip to the
+   * viewport and never rounds it: a rectangle of whole numbers produces an
+   * image of exactly those dimensions on every run. The height comes from
+   * `ceil(height)` on its own — deriving it from `ceil(y + height) - floor(y)`
+   * would reintroduce the dependency on position that this removes. What is
+   * left is that the content can sit up to a pixel off where the baseline holds
+   * it, since only the frame is snapped and not the page's own scroll, which is
+   * what the callers' thresholds cover.
+   */
+  async pixelAlignedClip(locator: Locator): Promise<BoundingBox> {
+    const box = await this.unionBoundingBox([locator]);
+    const width = Math.ceil(box.width);
+    const height = Math.ceil(box.height);
+    const viewport = this.page.viewportSize();
+    // Snapping outward can push the frame a pixel past the viewport's own edge,
+    // and a clip that leaves the viewport is clamped — which would change the
+    // size this exists to pin. Sliding it back keeps both.
+    const limit = (origin: number, extent: number, available?: number) =>
+      available === undefined
+        ? Math.max(0, origin)
+        : Math.max(0, Math.min(origin, available - extent));
+    return {
+      x: limit(Math.floor(box.x), width, viewport?.width),
+      y: limit(Math.floor(box.y), height, viewport?.height),
+      width,
+      height,
+    };
+  }
+
   async scrollDownAndReturnToTop(): Promise<void> {
     await this.page.mouse.wheel(0, 2500);
     await this.scrollUpButton.click();

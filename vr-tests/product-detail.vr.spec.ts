@@ -35,6 +35,7 @@ test.describe("Visual regression - Product Detail Page", () => {
   });
 
   test("VR-23: Write Your Review form, validation", async ({
+    page,
     productDetailPage,
   }) => {
     // No fields filled: name, email and review all carry `required`, verified
@@ -43,8 +44,22 @@ test.describe("Visual regression - Product Detail Page", () => {
     await productDetailPage.reviewSection.scrollIntoViewIfNeeded();
     await productDetailPage.reviewSubmitButton.click();
 
-    await expect(productDetailPage.reviewSection).toHaveScreenshot(
+    // A clip, not an element screenshot, for the reason `pixelAlignedClip`
+    // gives: the tab wrapper measures 384.39 tall, so an element capture of it
+    // rounds to 385 pixels on one run and 386 on the next, and a size mismatch
+    // fails ahead of any comparison. VR-22 captures the same wrapper and is
+    // exposed to the same rounding; it has not flaked yet, which is luck.
+    const clip = await productDetailPage.pixelAlignedClip(
+      productDetailPage.reviewSection,
+    );
+    await expect(page).toHaveScreenshot(
       "product-detail-review-validation.png",
+      {
+        clip,
+        // VR: only the frame is snapped, not the page's own scroll, so the text
+        // inside it can sit up to a pixel off where the baseline holds it.
+        maxDiffPixelRatio: 0.03,
+      },
     );
   });
 
