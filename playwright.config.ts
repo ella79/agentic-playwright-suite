@@ -104,20 +104,6 @@ export default defineConfig({
     video: process.env.CI ? "retain-on-failure" : "off",
   },
   expect: {
-    /**
-     * `toPass` defaults to `timeout: 0`, which is unbounded: the loop is capped
-     * only by whatever is left of the test's budget, and it does not inherit
-     * `expect.timeout`. Every retry in this suite — the navigation in
-     * `BaseAppPage.goto`, the sign-in in `LoginPage.signIn`, the deletion
-     * lookup in the account fixtures — is one of those loops, so a host that
-     * keeps answering badly spends the whole test on retries and the case dies
-     * reporting a bare timeout with nothing about what it was waiting for.
-     * TC-10 did exactly that at 60s, locally, with the budget already raised.
-     * Capped here rather than at each call site, so there is one place to tune
-     * it, and below the test timeout on purpose: the gap is what lets the case
-     * stop retrying and report what it actually found.
-     */
-    toPass: { timeout: 20_000 },
     toHaveScreenshot: {
       maxDiffPixelRatio: 0.01,
       animations: "disabled",
