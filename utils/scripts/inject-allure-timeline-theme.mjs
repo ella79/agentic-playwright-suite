@@ -1,11 +1,13 @@
 // Injects theme-aware contrast for Allure 3 timeline slider labels.
 
 import { readdir, readFile, writeFile } from "node:fs/promises";
-import { join, dirname } from "node:path";
+import { dirname, join } from "node:path";
 
 const root = process.argv[2];
 if (!root) {
-  console.error("Usage: node utils/scripts/inject-allure-timeline-theme.mjs <report-directory>");
+  console.error(
+    "Usage: node utils/scripts/inject-allure-timeline-theme.mjs <report-directory>",
+  );
   process.exit(1);
 }
 
@@ -28,7 +30,7 @@ async function findDirectories(dir) {
     if (entry.isDirectory() && entry.name !== ".git" && entry.name !== "node_modules") {
       const child = join(dir, entry.name);
       found.push(child);
-      found.push(...await findDirectories(child));
+      found.push(...(await findDirectories(child)));
     }
   }
   return found;
@@ -43,9 +45,15 @@ async function inject(indexPath) {
   const link = '    <link rel="stylesheet" href="assets/allure-timeline-theme.css">\n';
 
   if (html.includes("<!-- allure-core-head:start -->")) {
-    html = html.replace("<!-- allure-core-head:start -->", `<!-- allure-core-head:start -->\n${link}`);
+    html = html.replace(
+      "<!-- allure-core-head:start -->",
+      `<!-- allure-core-head:start -->\n${link}`,
+    );
   } else if (html.includes("<title>Allure Report</title>")) {
-    html = html.replace("<title>Allure Report</title>", `<title>Allure Report</title>\n${link}`);
+    html = html.replace(
+      "<title>Allure Report</title>",
+      `<title>Allure Report</title>\n${link}`,
+    );
   } else {
     html = html.replace("</head>", `${link}</head>`);
   }
@@ -54,7 +62,7 @@ async function inject(indexPath) {
   return true;
 }
 
-const dirs = [root, ...await findDirectories(root)];
+const dirs = [root, ...(await findDirectories(root))];
 let changed = 0;
 for (const dir of dirs) {
   try {
