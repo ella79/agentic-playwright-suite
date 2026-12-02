@@ -1,1 +1,1 @@
-{"name":"Visual Regression","stats":{"failed":0,"broken":0,"skipped":0,"passed":33,"unknown":0,"total":33},"status":"passed","duration":191483,"createdAt":1796220479138,"plugin":"Allure2","meta":{"reportId":"504067b0-b59f-4efe-9d95-729806ae5005","singleFile":false}}
+{"name":"Visual Regression","stats":{"failed":0,"broken":0,"skipped":0,"passed":33,"unknown":0,"total":33},"status":"passed","duration":175614,"createdAt":1796221369273,"plugin":"Allure2","meta":{"reportId":"33a57da1-5d40-425f-b977-de96c23b55a5","singleFile":false}}
