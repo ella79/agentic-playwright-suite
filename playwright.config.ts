@@ -119,6 +119,12 @@ export default defineConfig({
     {
       name: "setup",
       testDir: "./utils/setup",
+      // This project's one test is the sign-in itself, in its body rather than
+      // in a fixture, so the fixture timeout below cannot cover it and the
+      // test timeout is the only budget it has. Measured at 10.7s and 11.9s
+      // against a healthy host, and it has exceeded 30s when the host
+      // degraded, which fails every project that depends on it.
+      timeout: 60_000,
       testMatch: /.*\.setup\.ts/,
       use: {
         trace: "off",

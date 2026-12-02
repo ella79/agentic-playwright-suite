@@ -96,6 +96,14 @@ function isAllowedRequest(rawUrl: string): boolean {
 const CART_WRITE_ENDPOINTS =
   /automationexercise\.com\/(add_to_cart|delete_cart)\//;
 
+/**
+ * The budget for signing a throwaway account in through the form, separate
+ * from the test's own. Playwright's documented route for a slow fixture: the
+ * cases keep the default 30s to prove what they assert, and the precondition
+ * no longer competes with them for it.
+ */
+const PROVISIONING_TIMEOUT = 60_000;
+
 export const test = base.extend<Fixtures & { allureLabels: void }>({
   /**
    * Labels every result so the dashboard can group and filter it: the two
@@ -113,25 +121,39 @@ export const test = base.extend<Fixtures & { allureLabels: void }>({
     { auto: true },
   ],
 
-  page: async ({ page, request }, use, testInfo) => {
-    await hardenPage(page);
+  /**
+   * Provisioning is setup, not the case, so it gets a budget of its own rather
+   * than spending the test's. Playwright counts fixture setup against the test
+   * timeout by default, and this fixture signs a throwaway account in through
+   * the form for every cart spec: measured at 8.3-12.6s of the 30s budget in
+   * the chromium run of #163, where it left TC-21 with 21.7s to reach the
+   * payment page instead of 30, and the case timed out holding a click. A
+   * separate fixture timeout is Playwright's own answer to a slow fixture, and
+   * the number the case is judged by stays 30s, so one that is genuinely slow
+   * still fails.
+   */
+  page: [
+    async ({ page, request }, use, testInfo) => {
+      await hardenPage(page);
 
-    if (!CART_SPECS.has(path.basename(testInfo.file))) {
+      if (!CART_SPECS.has(path.basename(testInfo.file))) {
+        await use(page);
+        return;
+      }
+
+      const account = buildAccount();
+      const accounts = new AccountApiClient(request);
+
+      // Drop the shared account's session before signing in as this one.
+      await page.context().clearCookies();
+      await signInAsNewAccount(page, accounts, account);
+
       await use(page);
-      return;
-    }
 
-    const account = buildAccount();
-    const accounts = new AccountApiClient(request);
-
-    // Drop the shared account's session before signing in as this one.
-    await page.context().clearCookies();
-    await signInAsNewAccount(page, accounts, account);
-
-    await use(page);
-
-    await removeAccount(accounts, account);
-  },
+      await removeAccount(accounts, account);
+    },
+    { scope: "test", timeout: PROVISIONING_TIMEOUT },
+  ],
 
   homePage: async ({ page }, use) => {
     await use(new HomePage(page));
@@ -174,18 +196,24 @@ export const test = base.extend<Fixtures & { allureLabels: void }>({
   },
 
   /** A throwaway account per test, created and deleted through the API. */
-  uniqueAccount: async ({ page, request }, use) => {
-    const account: ActiveAccount = { ...buildAccount(), deleted: false };
-    const accounts = new AccountApiClient(request);
+  uniqueAccount: [
+    async ({ page, request }, use) => {
+      const account: ActiveAccount = { ...buildAccount(), deleted: false };
+      const accounts = new AccountApiClient(request);
 
-    await signInAsNewAccount(page, accounts, account);
+      await signInAsNewAccount(page, accounts, account);
 
-    await use(account);
+      await use(account);
 
-    if (!account.deleted) {
-      await removeAccount(accounts, account);
-    }
-  },
+      if (!account.deleted) {
+        await removeAccount(accounts, account);
+      }
+    },
+    // Same reasoning as `page` above: the sign-in this performs is the
+    // precondition, and the cases that depend on it ran 18-25s of their 30s
+    // before reaching an assertion.
+    { timeout: PROVISIONING_TIMEOUT },
+  ],
 
   /** A signed-out page, for a case that compares a guest with the signed-in visitor. */
   guestPage: async ({ browser }, use) => {
@@ -218,6 +246,34 @@ async function hardenPage(page: Page): Promise<void> {
       } else {
         await root.evaluate((el) => el.remove());
       }
+    },
+  );
+
+  /**
+   * The host answers HTTP 200 with "This website is under heavy load (queue
+   * full)" in place of the page it was asked for while it is shedding load, so
+   * `response.ok()` cannot see it and a case goes on to assert against an
+   * error page: 3 of the 4 failures in the WebKit run of 169, and why the
+   * suite failed a different case on every run while the assertions themselves
+   * were never wrong.
+   *
+   * A handler rather than a route: Playwright runs it before every
+   * actionability check and before every auto-waiting assertion, which is what
+   * reaches a listing arrived at by clicking, where no `goto` of ours runs.
+   * And `reload` is a real navigation, so the session the application
+   * establishes survives it — replacing the response instead, through
+   * `route.fulfill`, drops its `Set-Cookie` and breaks every case that signs
+   * in through the form.
+   *
+   * Playwright waits for the notice to be gone before letting the assertion
+   * continue, so a reload that lands on the real page ends the handler; a host
+   * that keeps shedding fails the case on its own timeout, which is the honest
+   * outcome.
+   */
+  await page.addLocatorHandler(
+    page.getByRole("heading", { name: /under heavy load/i }),
+    async () => {
+      await page.reload({ waitUntil: "domcontentloaded" });
     },
   );
 
