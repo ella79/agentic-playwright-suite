@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Playwright + TypeScript E2E and visual regression suite for Automation Exercise, built with an agentic Claude Code workflow",
   "private": true,
-  "packageManager": "yarn@4.18.1",
+  "packageManager": "yarn@4.19.0",
   "scripts": {
     "stylecheck": "prettier --check .",
     "stylecheck:ci": "yarn stylecheck",
@@ -45,14 +45,14 @@
     "@playwright/mcp": "0.0.86",
     "@playwright/test": "1.65.1",
     "@types/node": "26.6.6",
-    "@typescript-eslint/eslint-plugin": "8.72.1",
-    "@typescript-eslint/parser": "8.72.1",
-    "allure-commandline": "2.46.1",
+    "@typescript-eslint/eslint-plugin": "8.72.2",
+    "@typescript-eslint/parser": "8.72.2",
+    "allure-commandline": "2.46.2",
     "allure-playwright": "3.15.0",
     "eslint": "10.14.0",
     "eslint-config-prettier": "10.1.8",
     "eslint-plugin-playwright": "2.12.2",
-    "prettier": "3.9.10",
+    "prettier": "3.10.1",
     "typescript": "6.0.3"
   }
 }
