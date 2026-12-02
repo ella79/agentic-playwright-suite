@@ -74,15 +74,26 @@ test.describe("Visual regression - Home Page", () => {
     });
   });
 
-  test("VR-06: Recommended items section", async ({ homePage }) => {
+  test("VR-06: Recommended items section", async ({ page, homePage }) => {
     await expect(homePage.recommendedItemsHeading).toBeVisible();
+    // This strip is a Bootstrap carousel too, so it needs the same pause VR-01
+    // gives the hero one: left rotating, a run that reaches the capture more
+    // than five seconds after load holds the other slide's products entirely.
+    await homePage.pauseRecommendedItemsCarousel();
     await homePage.scrollToTop(homePage.recommendedItemsHeading);
     await homePage.waitForImagesLoaded(homePage.recommendedItemsSection);
 
-    await expect(homePage.recommendedItemsSection).toHaveScreenshot(
-      "home-recommended-items.png",
-      { maxDiffPixelRatio: 0.05 }, // VR: product photography compresses inconsistently
+    // A clip, not an element screenshot, for the reason `pixelAlignedClip`
+    // gives: the section's own height is fractional, and an element capture
+    // rounds it against its document position, so the image came out 467 pixels
+    // tall on one run and 468 on the next.
+    const clip = await homePage.pixelAlignedClip(
+      homePage.recommendedItemsSection,
     );
+    await expect(page).toHaveScreenshot("home-recommended-items.png", {
+      clip,
+      maxDiffPixelRatio: 0.05, // VR: product photography compresses inconsistently
+    });
   });
 
   test("VR-07: Subscription widget", async ({ homePage }) => {
