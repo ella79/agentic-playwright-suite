@@ -90,11 +90,26 @@ function isAllowedRequest(rawUrl: string): boolean {
 }
 
 /**
+ * The notice the host serves in place of the page it was asked for while it is
+ * shedding load: "This website is under heavy load (queue full)", with HTTP
+ * 200, so `response.ok()` cannot see it and a case goes on to assert against
+ * an error page. It was 3 of the 4 failures in the WebKit run of 169, and it
+ * is why the suite failed a different case on every run.
+ */
+const QUEUE_FULL_NOTICE = "under heavy load";
+
+/** Re-fetches of a shed document before the notice is handed to the page. */
+const QUEUE_FULL_ATTEMPTS = 3;
+
+/**
  * The cart's AJAX write endpoints. Both are GETs that mutate the session cart,
  * so re-issuing one is safe: it sets the same quantity or removes the same row.
  */
 const CART_WRITE_ENDPOINTS =
   /automationexercise\.com\/(add_to_cart|delete_cart)\//;
+
+/** Every page of the application itself, which is where the notice is served. */
+const APP_DOCUMENTS = /automationexercise\.com\//;
 
 /**
  * The budget for signing a throwaway account in through the form, separate
@@ -248,6 +263,39 @@ async function hardenPage(page: Page): Promise<void> {
       }
     },
   );
+
+  /**
+   * Re-fetches a document the host answered with its queue-full notice, so the
+   * notice never reaches the page and no assertion or actionability budget is
+   * spent waiting for content that was never served. At the network layer
+   * rather than through a locator handler: a handler runs only before an
+   * action or an auto-waiting assertion, and its own run time counts against
+   * that assertion's timeout, so a reload there competes with the very
+   * assertion it exists to rescue.
+   *
+   * GET documents only. A form submit is a POST whose response carries the
+   * session cookie, and a fulfilled interception does not set it; a shed
+   * submission is already resubmitted by `LoginPage.signIn`.
+   */
+  await page.route(APP_DOCUMENTS, async (route, request) => {
+    if (request.method() !== "GET" || request.resourceType() !== "document") {
+      return route.fallback();
+    }
+
+    let response = await route.fetch();
+    let body = await response.text();
+
+    for (
+      let attempt = 1;
+      attempt < QUEUE_FULL_ATTEMPTS && body.includes(QUEUE_FULL_NOTICE);
+      attempt += 1
+    ) {
+      response = await route.fetch();
+      body = await response.text();
+    }
+
+    await route.fulfill({ response, body });
+  });
 
   // One retry on a cart write the host sheds with a 5xx; a broken endpoint
   // still fails twice.
