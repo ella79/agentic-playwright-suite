@@ -467,7 +467,7 @@ __metadata:
     "@typescript-eslint/eslint-plugin": "npm:8.74.0"
     "@typescript-eslint/parser": "npm:8.74.0"
     allure-commandline: "npm:2.46.2"
-    allure-playwright: "npm:3.15.0"
+    allure-playwright: "npm:3.16.0"
     eslint: "npm:10.15.0"
     eslint-config-prettier: "npm:10.1.8"
     eslint-plugin-playwright: "npm:2.12.2"
@@ -497,28 +497,28 @@ __metadata:
   languageName: node
   linkType: hard
 
-"allure-js-commons@npm:3.15.0":
-  version: 3.15.0
-  resolution: "allure-js-commons@npm:3.15.0"
+"allure-js-commons@npm:3.16.0":
+  version: 3.16.0
+  resolution: "allure-js-commons@npm:3.16.0"
   dependencies:
     md5: "npm:^2.3.0"
   peerDependencies:
-    allure-playwright: 3.15.0
+    allure-playwright: 3.16.0
   peerDependenciesMeta:
     allure-playwright:
       optional: true
-  checksum: 10c0/4828c82cdce2c0451dead679cca4f6917886eacdafc1ebe53128c3777ed881dc8dc1e599583c288e038d06777971d0e281732636ec7f0ea17b1ddeafab59f291
+  checksum: 10c0/489467eef6dd9d0fb9455095f7a54582081bc8fdb9558594e11f61261cc6639be69f2a6f5ff30033bb34136e50adac672b53dd4f3d49b24074de30d2c98fc76b
   languageName: node
   linkType: hard
 
-"allure-playwright@npm:3.15.0":
-  version: 3.15.0
-  resolution: "allure-playwright@npm:3.15.0"
+"allure-playwright@npm:3.16.0":
+  version: 3.16.0
+  resolution: "allure-playwright@npm:3.16.0"
   dependencies:
-    allure-js-commons: "npm:3.15.0"
+    allure-js-commons: "npm:3.16.0"
   peerDependencies:
     "@playwright/test": ">=1.62.0"
-  checksum: 10c0/b1832ab092176c06b55b8a54865a73ce93fa6987c49d54d967e4d2dcaafcc0070c41fe46245f1e972fedbedbf96ecc7676f6303a0fd9b5d568f3c961032ffdd2
+  checksum: 10c0/42f77fa0ce94f587801aab491d7908e09223efa084702c1977c96500cd93965f197585752278c75ec90be6c595fda6d6093d5e82efd2bd8d63fde102746c2137
   languageName: node
   linkType: hard
 
