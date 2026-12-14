@@ -7,7 +7,7 @@
 #
 # The repository is mounted rather than copied so changes are picked up without
 # a rebuild. See docker-compose.yml.
-FROM mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+FROM mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
 
 WORKDIR /workspace
 
