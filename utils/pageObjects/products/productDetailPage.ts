@@ -80,10 +80,21 @@ export class ProductDetailPage extends BaseAppPage {
     await this.quantityInput.fill(String(quantity));
   }
 
+  /**
+   * Click and modal retried as one pair: the modal opens from the success
+   * callback of the button's own request, so a request the host sheds (503,
+   * in VR-29's trace) leaves nothing on the way to open it. Re-clicking is
+   * safe, because a shed request never reached the cart. Arrange only: no
+   * case asserts the modal through this method.
+   */
   async addToCart(): Promise<AddToCartModal> {
-    await this.addToCartButton.click();
     const modal = new AddToCartModal(this.page);
-    await modal.waitForVisible();
+
+    await expect(async () => {
+      await this.addToCartButton.click();
+      await expect(modal.root).toBeVisible();
+    }).toPass();
+
     return modal;
   }
 
