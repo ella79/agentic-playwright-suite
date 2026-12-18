@@ -80,10 +80,30 @@ export class ProductDetailPage extends BaseAppPage {
     await this.quantityInput.fill(String(quantity));
   }
 
+  /**
+   * The click and the modal are retried as one pair, rather than clicking once
+   * and waiting on what follows.
+   *
+   * The button opens the modal from the success callback of its own request,
+   * so a request the host turns down leaves the modal closed with nothing on
+   * the way to open it, and waiting longer cannot help. VR-29 failed exactly
+   * there: the trace of run 50103004805 records `GET /add_to_cart/1?quantity=1`
+   * answered 503, twice, and `#cartModal` polled 61 times, hidden every time,
+   * until the test's own budget ended it. Asking again is what clears it.
+   *
+   * Re-clicking cannot double the line: the request the host sheds never
+   * reaches the cart, so the attempt that failed added nothing. The modal
+   * appearing is a web-first assertion, so an attempt is bounded by the expect
+   * timeout rather than by the test's, and no deadline is named here.
+   */
   async addToCart(): Promise<AddToCartModal> {
-    await this.addToCartButton.click();
     const modal = new AddToCartModal(this.page);
-    await modal.waitForVisible();
+
+    await expect(async () => {
+      await this.addToCartButton.click();
+      await expect(modal.root).toBeVisible();
+    }).toPass();
+
     return modal;
   }
 
