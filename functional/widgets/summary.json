@@ -1,1 +1,1 @@
-{"reportName":"Functional E2E","testRuns":[],"statistic":{"failed":0,"broken":0,"skipped":0,"passed":44,"unknown":0,"total":44},"time":{"start":1797698899956,"stop":1797699011142,"duration":111186,"minDuration":542,"maxDuration":7317,"sumDuration":137270}}
+{"reportName":"Functional E2E","testRuns":[],"statistic":{"failed":0,"broken":0,"skipped":0,"passed":44,"unknown":0,"total":44},"time":{"start":1797704268962,"stop":1797704367849,"duration":98887,"minDuration":624,"maxDuration":13564,"sumDuration":134730}}
