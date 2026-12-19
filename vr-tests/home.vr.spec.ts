@@ -107,11 +107,16 @@ test.describe("Visual regression - Home Page", () => {
   });
 
   test("VR-08: Subscription widget, subscribed", async ({ page, homePage }) => {
-    // A fixed, literal email rather than `buildAccount()`: the field is not
-    // cleared after success, so a per-run generated address would leave its
-    // own text different on every capture.
-    await homePage.subscribeToNewsletter("vr.subscriber@example.com");
+    // Literal, not `buildAccount()`: the address is read back from the field
+    // in the capture, so a generated one would differ on every run.
+    const email = "vr.subscriber@example.com";
+
+    await homePage.subscribeToNewsletter(email);
     await expect(homePage.subscriptionSuccessMessage).toBeVisible();
+
+    // Before the clip, not after: a box measured against the retracted
+    // layout frames the section above the widget.
+    await homePage.pinSubscriptionSuccess(email);
 
     // A clip, not an element screenshot: the success banner (`#success-subscribe`)
     // is the widget's sibling, not its parent, so no single locator's own box

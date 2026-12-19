@@ -157,6 +157,26 @@ export class HomePage extends BaseAppPage {
     await this.subscriptionSubmitButton.click();
   }
 
+  /**
+   * Holds the subscribed state still for the capture. A second after the submit
+   * the site adds `.hide` to `#success-subscribe` and empties the input, inside
+   * the window `toHaveScreenshot` needs and 87 pixels of layout. Verified live:
+   * no fade, no navigation. The id out-specifies `.hide`, so the class can land
+   * and change nothing; the address goes back once that one-shot routine ran.
+   */
+  async pinSubscriptionSuccess(email: string): Promise<void> {
+    await this.page.addStyleTag({
+      content: "#success-subscribe.hide { display: block !important; }",
+    });
+    await this.page.waitForFunction(
+      () =>
+        document
+          .querySelector("#success-subscribe")
+          ?.classList.contains("hide") === true,
+    );
+    await this.subscriptionEmailInput.fill(email);
+  }
+
   getProductCard(productName: string): Locator {
     return this.productCards.filter({ hasText: productName }).first();
   }
