@@ -1,1 +1,1 @@
-{"name":"API","stats":{"failed":0,"broken":0,"skipped":0,"passed":19,"unknown":0,"total":19},"status":"passed","duration":2884,"createdAt":1797704265279,"plugin":"Allure2","meta":{"reportId":"03eeec06-bc0a-4d4e-8f0e-e8cf89b98809","singleFile":false}}
+{"name":"API","stats":{"failed":0,"broken":0,"skipped":0,"passed":19,"unknown":0,"total":19},"status":"passed","duration":5461,"createdAt":1797889335715,"plugin":"Allure2","meta":{"reportId":"446bdfdb-b503-4602-84f4-bfc3abd2c723","singleFile":false}}
