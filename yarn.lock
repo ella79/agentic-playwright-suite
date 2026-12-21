@@ -239,15 +239,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@playwright/mcp@npm:0.0.87":
-  version: 0.0.87
-  resolution: "@playwright/mcp@npm:0.0.87"
+"@playwright/mcp@npm:0.0.88":
+  version: 0.0.88
+  resolution: "@playwright/mcp@npm:0.0.88"
   dependencies:
-    playwright: "npm:1.66.0-alpha-2026-12-10"
-    playwright-core: "npm:1.66.0-alpha-2026-12-10"
+    playwright: "npm:1.67.0-alpha-2026-12-17"
+    playwright-core: "npm:1.67.0-alpha-2026-12-17"
   bin:
     playwright-mcp: cli.js
-  checksum: 10c0/4ae8f7d639fd327366b4a8151fd9f767cdbdce3f854a45735cb4ad18ae1a9f930dd443b9d018c4fa53ef0326559d84ed538cd9a00541d7bb5275556795d94b04
+  checksum: 10c0/91c98c166f72e03f37e9564515f952202beeb7e1ab65b5e54bcf196092027db4a08f0c4bbe947817a2d84795af3155bbb34f6a33ec04bce4aa09962ae1a20ff4
   languageName: node
   linkType: hard
 
@@ -470,7 +470,7 @@ __metadata:
   resolution: "agentic-playwright-suite@workspace:."
   dependencies:
     "@microsoft/eslint-formatter-sarif": "npm:3.1.0"
-    "@playwright/mcp": "npm:0.0.87"
+    "@playwright/mcp": "npm:0.0.88"
     "@playwright/test": "npm:1.66.1"
     "@types/node": "npm:26.6.12"
     "@typescript-eslint/eslint-plugin": "npm:8.75.0"
@@ -1384,15 +1384,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"playwright-core@npm:1.66.0-alpha-2026-12-10":
-  version: 1.66.0-alpha-2026-12-10
-  resolution: "playwright-core@npm:1.66.0-alpha-2026-12-10"
-  bin:
-    playwright-core: cli.js
-  checksum: 10c0/8c8ff767d4c124aad4250f6cad369d8d11ed3cea57f340afea3a08ef91a73b3680b9cb2657aaf0c2b97ea0ac06c8bc0429e48efa8690260003ac8d64935fc522
-  languageName: node
-  linkType: hard
-
 "playwright-core@npm:1.66.1":
   version: 1.66.1
   resolution: "playwright-core@npm:1.66.1"
@@ -1402,14 +1393,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"playwright@npm:1.66.0-alpha-2026-12-10":
-  version: 1.66.0-alpha-2026-12-10
-  resolution: "playwright@npm:1.66.0-alpha-2026-12-10"
-  dependencies:
-    playwright-core: "npm:1.66.0-alpha-2026-12-10"
+"playwright-core@npm:1.67.0-alpha-2026-12-17":
+  version: 1.67.0-alpha-2026-12-17
+  resolution: "playwright-core@npm:1.67.0-alpha-2026-12-17"
   bin:
-    playwright: cli.js
-  checksum: 10c0/d2cdcab949de8136529548284f2781ba382a148554f01d35700083956e3a5dc1fd16ec6a153018d1994eeb66df6c642ab628e20eb62add32bbffcb513a9bbf48
+    playwright-core: cli.js
+  checksum: 10c0/2934664cf1fcf877a339b2271973d0c2b2929ca6073fc79a705a898a23aa5a43f6b4247e45db1d77a834fb30a4a3cfc78777c7aabdd311f59d11ca6b79454442
   languageName: node
   linkType: hard
 
@@ -1421,6 +1410,17 @@ __metadata:
   bin:
     playwright: cli.js
   checksum: 10c0/e1083bd9909303333a81b134ed51b11d0f8c8784cc3a5625103b0f7c0eb182bdd67802367c8270680de857e63dc52b809016d4a998f480c1ca8f1334bf112456
+  languageName: node
+  linkType: hard
+
+"playwright@npm:1.67.0-alpha-2026-12-17":
+  version: 1.67.0-alpha-2026-12-17
+  resolution: "playwright@npm:1.67.0-alpha-2026-12-17"
+  dependencies:
+    playwright-core: "npm:1.67.0-alpha-2026-12-17"
+  bin:
+    playwright: cli.js
+  checksum: 10c0/240164e46f44f3fd91532a23c0e35ee36ccd43b8d9d8b41c903574dc3402a761d9c6de00efa2557c240f53b36df2eaab49e2165650c93330585787146818d8c1
   languageName: node
   linkType: hard
 
