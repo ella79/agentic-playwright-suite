@@ -1,1 +1,1 @@
-{"name":"Functional E2E","stats":{"failed":0,"broken":0,"skipped":0,"passed":44,"unknown":0,"total":44},"status":"passed","duration":168093,"createdAt":1797890044971,"plugin":"Allure2","meta":{"reportId":"0c219dc3-084f-4c90-b8ec-96d650d254da","singleFile":false}}
+{"name":"Functional E2E","stats":{"failed":0,"broken":0,"skipped":0,"passed":44,"unknown":0,"total":44},"status":"passed","duration":185756,"createdAt":1798459618101,"plugin":"Allure2","meta":{"reportId":"7cdb830d-5674-4256-b13a-0ad9091bd8d3","singleFile":false}}
