@@ -1,1 +1,1 @@
-{"reportName":"API","testRuns":[],"statistic":{"failed":0,"broken":0,"skipped":0,"passed":19,"unknown":0,"total":19},"time":{"start":1798461445044,"stop":1798461457291,"duration":12247,"minDuration":281,"maxDuration":3502,"sumDuration":24151}}
+{"reportName":"API","testRuns":[],"statistic":{"failed":0,"broken":0,"skipped":0,"passed":19,"unknown":0,"total":19},"time":{"start":1798493583731,"stop":1798493591814,"duration":8083,"minDuration":153,"maxDuration":1966,"sumDuration":15552}}

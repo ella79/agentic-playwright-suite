@@ -1,1 +1,1 @@
-{"reportName":"Agentic Playwright Suite","testRuns":[],"statistic":{"failed":0,"broken":0,"skipped":0,"passed":96,"unknown":0,"total":96},"time":{"start":1798461441596,"stop":1798461606398,"duration":164802,"minDuration":281,"maxDuration":12673,"sumDuration":342884}}
+{"reportName":"Agentic Playwright Suite","testRuns":[],"statistic":{"failed":0,"broken":0,"skipped":0,"passed":96,"unknown":0,"total":96},"time":{"start":1798493579999,"stop":1798493763144,"duration":183145,"minDuration":153,"maxDuration":20686,"sumDuration":306020}}
