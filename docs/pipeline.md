@@ -25,7 +25,7 @@ Runs on every pull request to `main` and on every push to it.
 | -------------------------- | --------------------------------------------------------------------------------------------- |
 | `resolve-pr-run`           | On a push to `main`, finds the pull request run that already tested the same files; see below |
 | `prepare-playwright-image` | Builds the execution image and pushes it to the GitHub Container Registry                     |
-| `static-checks`            | Typecheck, lint, format. Gates everything after it                                            |
+| `static-checks`            | Typecheck, lint, format, agent project rules. Gates everything after it                       |
 | `e2e-chromium`             | The functional suite on Chromium, one entry of the `e2e` matrix                               |
 | `visual-regression`        | The visual suite, separate so a screenshot diff never hides functional signal                 |
 | `e2e-webkit`               | The same cases on WebKit, the second `e2e` entry                                              |

@@ -10,6 +10,27 @@ because the official definitions know nothing about this codebase: the generator
 writes `page.click(...)` directly, which this repository does not allow. Manager and reviewer are hand
 written, since the official set has no equivalent.
 
+That project rules section is the part a regeneration destroys, so it does not live only in the
+agent file. Each one is kept in `.claude/agent-rules/<agent>.md` and re-attached by
+`yarn agents:restore`, which is idempotent; `yarn agents:check` fails when an agent has lost its
+block or the block has drifted from the canonical file. The check runs in `static-checks`, so a
+forgotten restore fails the pipeline instead of shipping an agent stripped of this repository's
+conventions. Anything that must survive belongs **below** the `# Project rules for this repository`
+divider: a correction written above it is overwritten by the next `init-agents`.
+
+What `init-agents --loop=claude` writes, read from `playwright/lib/agents/generateAgents.js` rather
+than inferred: `.claude/agents/<agent>.md` and **`.mcp.json`**, both unconditionally; `specs/README.md`
+and the seed file only when they are absent. It never writes `.claude/skills/`, so the three skills
+here are untouched by it. `.mcp.json` is the one file nothing can restore, which is why
+`yarn agents:check` also asserts both servers are still configured and tells you to run
+`git checkout -- .mcp.json`.
+
+A separate `npx playwright init-skills` does write into `.claude/skills/<name>`, but only for the
+three skills Playwright ships (`playwright-cli`, `playwright-component-testing`,
+`playwright-trace`). None of those names collides with the three here, so it adds directories rather
+than overwriting any. The marker assertions in `yarn agents:check` cover the day a future version
+ships a name that does collide.
+
 | Agent                       | Responsibility                            | Source        |
 | --------------------------- | ----------------------------------------- | ------------- |
 | `playwright-test-manager`   | Scope, the gates, and the whole cycle     | hand written  |
