@@ -143,14 +143,31 @@ VR-27 failed locally on unchanged code too: their guest context has no third-par
 the consent dialog Google shows to EU visitors covers the page. CI runs from the US and does not
 get it.
 
+## The two MCP servers run the installed binary, not `@latest`
+
+`@playwright/mcp`'s own README configures the exploration server as `npx @playwright/mcp@latest`,
+four times over, and so does `playwright/README.md`. This repository runs `npx playwright-mcp`
+instead — the binary `yarn.lock` pins at 0.0.88 — and `npx playwright run-test-mcp-server` for the
+authoring server, which is a subcommand of the installed Playwright rather than a package of its
+own.
+
+The README's `@latest` is a zero-install convenience for someone who installs nothing. This project
+installs both, CI runs `yarn install --immutable`, and `@playwright/mcp` is a `0.0.x` package where
+semver promises nothing: any release may change behaviour. Under `@latest`, two people on the same
+commit get different servers on different days, and a locator that worked yesterday fails today
+with no commit that explains it. The authoring server has no `@latest` form worth having at all —
+`npx playwright@latest run-test-mcp-server` would drive the browser and generate code on a different
+Playwright than the suite runs on.
+
 ## Incidents
 
 Bugs found during development. Not decisions; kept for reference.
 
-| Symptom                                     | Actual cause                                                                                                                                                                                                        |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cart empty after adding from the listing    | Adding is an XHR and navigating straight to the cart cancelled it. The page object now returns the confirmation modal, so callers have to wait for it                                                               |
-| Review form filled the wrong field          | `getByPlaceholder` matches substrings, so "Email Address" also matched the footer's "Your email address"                                                                                                            |
-| Five tests failing only under parallel load | The cart's controls are anchors without `href`, driven by the site's own JavaScript. A click landing before the handler binds is a silent no operation: Playwright reports success and the application does nothing |
-| A visual case that could never pass         | The payment form ships Bootstrap 4 row markup against Bootstrap 3 CSS, so every row collapses to zero height. A defect in the application, recorded rather than worked around                                       |
-| A visual case that asserted nothing         | The delivery address capture masked the element it was capturing. It would have passed against a blank block                                                                                                        |
+| Symptom                                     | Actual cause                                                                                                                                                                                                                                                                                           |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Cart empty after adding from the listing    | Adding is an XHR and navigating straight to the cart cancelled it. The page object now returns the confirmation modal, so callers have to wait for it                                                                                                                                                  |
+| Review form filled the wrong field          | `getByPlaceholder` matches substrings, so "Email Address" also matched the footer's "Your email address"                                                                                                                                                                                               |
+| Five tests failing only under parallel load | The cart's controls are anchors without `href`, driven by the site's own JavaScript. A click landing before the handler binds is a silent no operation: Playwright reports success and the application does nothing                                                                                    |
+| A visual case that could never pass         | The payment form ships Bootstrap 4 row markup against Bootstrap 3 CSS, so every row collapses to zero height. A defect in the application, recorded rather than worked around                                                                                                                          |
+| A visual case that asserted nothing         | The delivery address capture masked the element it was capturing. It would have passed against a blank block                                                                                                                                                                                           |
+| An agent silently stopped loading           | A frontmatter list item left orphaned at the root of the YAML block. `yarn agents:check` compared the file against its canonical copy, which was corrupted the same way, so the gate passed while the agent was gone. The check now asserts the shape the loader needs, not only that the text matches |

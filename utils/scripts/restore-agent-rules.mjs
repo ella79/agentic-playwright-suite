@@ -114,8 +114,11 @@ function ensureFrontmatter(text, block) {
     (line, i) => i < closingAt && line.startsWith(key),
   );
   if (existingAt !== -1) {
+    // Consume to the next root key, not just the indented lines: a blank line inside the block
+    // would otherwise end it early and leave its remaining items orphaned at the root, which is
+    // invalid YAML and stops the agent from loading at all.
     let end = existingAt + 1;
-    while (end < closingAt && /^\s+\S/.test(lines[end])) end += 1;
+    while (end < closingAt && !/^\S+:/.test(lines[end])) end += 1;
     lines.splice(existingAt, end - existingAt, ...wanted);
     return lines.join("\n");
   }
@@ -156,8 +159,40 @@ function restore() {
   }
 }
 
+// `agents:check` compared each file against its canonical copy, which says nothing about whether
+// the file still parses. A frontmatter block corrupted identically in both passed the gate while
+// the agent had stopped loading. This asserts the shape the loader needs.
+function checkFrontmatter(name) {
+  const lines = readFileSync(agentPath(name), "utf8").split("\n");
+  if (lines[0].trim() !== "---") return `${name}: no frontmatter block`;
+  const closingAt = lines.findIndex(
+    (line, i) => i > 0 && line.trim() === "---",
+  );
+  if (closingAt === -1) return `${name}: frontmatter is never closed`;
+
+  const body = lines.slice(1, closingAt);
+  const stray = body.findIndex((line) => line.startsWith("- "));
+  if (stray !== -1)
+    return `${name}: line ${stray + 2} is a list item at the root of the frontmatter, which is not valid YAML`;
+  for (const required of ["name:", "description:"])
+    if (!body.some((line) => line.startsWith(required)))
+      return `${name}: frontmatter has no ${required.slice(0, -1)}, which the subagent reference requires`;
+  return null;
+}
+
 function checkAgents() {
   let failed = false;
+
+  // Every agent, not only the three that are regenerated: the hand-written two carry frontmatter
+  // the loader has to parse just the same.
+  for (const file of readdirSync(resolve(root, ".claude/agents"))) {
+    const problem = checkFrontmatter(file.replace(/\.md$/, ""));
+    if (problem !== null) {
+      console.error(`✗ ${problem}`);
+      failed = true;
+    }
+  }
+
   for (const name of AGENTS) {
     const state = reconcile(name);
     if (state === null) {

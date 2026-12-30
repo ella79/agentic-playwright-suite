@@ -5,8 +5,6 @@ tools: Glob, Grep, Read, mcp__playwright-test__browser_click, mcp__playwright-te
 color: green
 skills:
   - playwright-mcp
-
-- playwright-mcp
 ---
 
 You are an expert web test planner with extensive experience in quality assurance, user experience testing, and test
