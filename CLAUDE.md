@@ -93,7 +93,7 @@ seed file only when they are absent. It never writes `.claude/skills/`, so the f
 safe. `.mcp.json` is the one file nothing can restore — recover it with
 `git checkout -- .mcp.json`, which `yarn agents:check` tells you to do if either server is gone.
 
-Slash commands in `.claude/commands/` invoke them: `/coverage`, `/plan`, `/implement`, `/review`, `/heal`, `/cycle`, `/baseline`, `/triage`.
+Slash commands in `.claude/commands/` invoke them: `/coverage`, `/plan`, `/implement`, `/review`, `/heal`, `/cycle`, `/baseline`, `/triage`, `/correct`.
 
 ## CI/CD
 

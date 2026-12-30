@@ -57,6 +57,7 @@ ships a name that does collide.
 | `/cycle <area>`     | The manager runs the whole loop                                             |
 | `/baseline [case]`  | The manager triages a failing visual case before any baseline changes       |
 | `/triage [run]`     | The manager separates an infrastructure failure from a test failure         |
+| `/correct <case>`   | The manager corrects or retires a case that is wrong or obsolete            |
 
 Two MCP servers are registered in `.mcp.json`. `playwright-test`
 (`npx playwright run-test-mcp-server`) is the authoring server the generated agents use. It reads
@@ -83,9 +84,9 @@ something narrower than it received.
 
 1. **Explore.** The planner opens the application through MCP and reads the accessibility tree, so
    the locators that end up in code were seen rather than guessed.
-2. **Plan.** It saves the area's plan into `specs/test-plans/` through `planner_save_plan`, not
-   with `Write`, which it does not hold: it stays read-only on the repository. The plan carries the
-   cases, the states worth
+2. **Plan.** It explores and reports; `/plan` writes the file into `specs/test-plans/`, because the
+   planner holds no `Write` and a subagent's results return to the conversation that invoked it.
+   The plan carries the cases, the states worth
    covering, and an explicit list of what it is leaving out.
 3. **Implement one case.** The generator takes a single case from that plan, walks it in the
    browser, and writes the spec, whose `// spec:` header points back at the plan that justifies it.
