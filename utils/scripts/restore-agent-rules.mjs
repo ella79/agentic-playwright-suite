@@ -16,6 +16,45 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const HEADING = "# Project rules for this repository";
 
+/**
+ * Lines of the generated half that instruct the opposite of this repository's rules, and what
+ * replaces them. Naming them in an override below the divider left them on the page, where the agent
+ * still reads them and a person still has to work out which half wins; they are cut from the
+ * composed file instead, which the restore can do because it writes that file.
+ *
+ * Each pattern is asserted against Playwright's own definition, not against the agent: if an upgrade
+ * rewords one of these lines the pattern stops matching there, and `--check` fails saying so, rather
+ * than letting the instruction back in unnoticed. Asserting the source rather than the result is
+ * also what keeps the restore idempotent, since a redacted line is already gone from the agent.
+ */
+const REDACTIONS = JSON.parse(
+  readFileSync(resolve(root, ".claude/agent-rules/redactions.json"), "utf8"),
+);
+
+function upstreamPath(name) {
+  return resolve(root, `node_modules/playwright/lib/agents/${name}.agent.md`);
+}
+
+function redact(text, name) {
+  const items = REDACTIONS[name] ?? [];
+  if (items.length === 0) return { text, stale: [] };
+
+  const upstream = upstreamPath(name);
+  const source = existsSync(upstream) ? readFileSync(upstream, "utf8") : null;
+
+  const stale = [];
+  let out = text;
+  for (const { find, replace } of items) {
+    // A missing node_modules is not a reworded upstream, so only a source we can read is judged.
+    if (source !== null && !source.includes(find)) {
+      stale.push(find);
+      continue;
+    }
+    out = out.split(find).join(replace);
+  }
+  return { text: out, stale };
+}
+
 /** Generated agents: init-agents owns the part above the divider, we own the part below. */
 const AGENTS = [
   "playwright-test-planner",
@@ -194,7 +233,15 @@ function reconcile(name) {
     for (const block of topLevelBlocks(readFileSync(extra, "utf8")))
       wanted = ensureFrontmatter(wanted, block);
 
-  return { current, wanted };
+  const redacted = redact(wanted, name);
+  for (const find of redacted.stale)
+    console.error(
+      `✗ ${name}: Playwright no longer writes ${JSON.stringify(find.trim().slice(0, 60))} — ` +
+        `update .claude/agent-rules/redactions.json`,
+    );
+  if (redacted.stale.length > 0) return null;
+
+  return { current, wanted: redacted.text };
 }
 
 function restore() {

@@ -1,0 +1,21 @@
+{
+  "playwright-test-planner": [
+    {
+      "find": "  - Do not take screenshots unless absolutely necessary\n",
+      "replace": "",
+      "why": "The planner writes the visual plans, where measuring a region needs a capture."
+    }
+  ],
+  "playwright-test-healer": [
+    {
+      "find": "- You will continue this process until the test runs successfully without any failures or errors.\n",
+      "replace": "",
+      "why": "Two attempts, then escalate. An unbounded loop is how a suite goes falsely green."
+    },
+    {
+      "find": "do the most reasonable thing possible to pass the test.",
+      "replace": "report what you ruled out.",
+      "why": "Keeps the valid half of the line, drops the licence to make a test pass by any means."
+    }
+  ]
+}

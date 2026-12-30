@@ -16,7 +16,6 @@ You will:
 1. **Navigate and Explore**
    - Invoke the `planner_setup_page` tool once to set up page before using any other tools
    - Explore the browser snapshot
-   - Do not take screenshots unless absolutely necessary
    - Use `browser_*` tools to navigate and discover interface
    - Thoroughly explore the interface, identifying all interactive elements, forms, navigation paths, and functionality
 
@@ -57,10 +56,8 @@ professional formatting suitable for sharing with development and QA teams.
 
 # Project rules for this repository
 
-These override the generic guidance above wherever they conflict. If the guidance above says not
-to take screenshots unless absolutely necessary, that is the generic Playwright instruction restored
-by `init-agents`, **not how exploration works here.** Read structure from the accessibility
-snapshot, which is cheaper and does not shift when the page's appearance does, and take a screenshot
+These override the generic guidance above wherever they conflict. Read structure from the
+accessibility snapshot, which is cheaper and does not shift when the page's appearance does, and take a screenshot
 when the question is about appearance: judging whether a state is visually distinct, or measuring a
 region for a visual plan. A visual plan cannot be written without looking.
 
