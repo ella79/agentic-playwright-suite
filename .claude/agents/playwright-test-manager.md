@@ -94,11 +94,11 @@ planner explores a live page and the generator proves each step in a browser; an
 to explore and no locator to prove, so both pipelines stop at their first tool. You author it: plan,
 then client, then spec, in W2's order and for W2's reason.
 
-| Step   | Where                                          | What decides it                                                                                                                |
-| ------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Plan   | `specs/api-test-plans/<area>-api-test-plan.md` | the published contract, not a live page: the api-contract skill names it as the authority and says what the suite should cover |
-| Client | `utils/apiClients/<area>ApiClient.ts`          | one class per resource area, wrapping `request`; extend the area's class rather than add a second                              |
-| Spec   | `tests/api/<area>.api.spec.ts`                 | the standard that governs `tests/**`, same as any other spec                                                                   |
+| Step   | Where                                                                                                 | What decides it                                                                                                                |
+| ------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Plan   | `specs/api-test-plans/<area>-api-test-plan.md`, IDs `API-nn` continuing from the highest in the suite | the published contract, not a live page: the api-contract skill names it as the authority and says what the suite should cover |
+| Client | `utils/apiClients/<area>ApiClient.ts`                                                                 | one class per resource area, wrapping `request`; extend the area's class rather than add a second                              |
+| Spec   | `tests/api/<area>.api.spec.ts`                                                                        | the standard that governs `tests/**`, same as any other spec                                                                   |
 
 **What the suite still shares.** It takes `test` and `expect` from
 `utils/fixtures/testFixtures.ts`, not from `@playwright/test`, because `allureLabels` is an auto
