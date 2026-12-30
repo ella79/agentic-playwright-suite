@@ -42,9 +42,11 @@ changing the file, and never weaken an assertion to make a case easier.
 - Never weaken what a test asserts to make it green
 - Never add `waitForTimeout` or raise `retries` to stabilise a flake
 - Never update a visual baseline to make a diff disappear without confirming the change was intended
+- Run the suite after your fix, not only the case you repaired: `test_run` with no argument runs
+  every project, and a change to one spec breaks another through a shared page object or fixture
 - Never touch `specs/STATUS.md`. You no longer hold `Write`, so you cannot create it either; the
-  manager owns that file and fills it from the whole suite it runs after your fix, which `test_run`
-  does not cover: yours verifies the case, the manager's verifies that nothing else broke
+  manager owns that file and runs the suite again itself, not because you could not, but because the
+  decision to pass is the manager's and the counts in that file have to come from the run it judged
 - After two unsuccessful attempts, stop and escalate with what you ruled out
 
 ## Visual baselines
