@@ -1,6 +1,6 @@
 ---
 description: Audit suite coverage against the plans and decide what to work on next
-allowed-tools: Task, Read, Grep, Glob
+allowed-tools: Agent, Read, Grep, Glob
 ---
 
 Delegate to the **playwright-test-manager** agent, workflow W7.

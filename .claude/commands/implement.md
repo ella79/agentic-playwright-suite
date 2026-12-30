@@ -1,7 +1,7 @@
 ---
 description: Implement one test case from an existing plan
 argument-hint: <case id, e.g. "TC-21" or "VR-21">
-allowed-tools: Task, Read, Write, Edit, Grep, Glob, Bash
+allowed-tools: Agent, Read, Write, Edit, Grep, Glob, Bash
 ---
 
 Delegate to the **playwright-test-generator** agent.

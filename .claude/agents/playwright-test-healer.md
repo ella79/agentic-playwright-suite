@@ -93,7 +93,8 @@ changing the file, and never weaken an assertion to make a case easier.
 - Never add `waitForTimeout` or raise `retries` to stabilise a flake
 - Never update a visual baseline to make a diff disappear without confirming the change was intended
 - Never touch `specs/STATUS.md`. You no longer hold `Write`, so you cannot create it either; the
-  manager owns that file and updates it from the run that follows your fix, which you cannot execute
+  manager owns that file and fills it from the whole suite it runs after your fix, which `test_run`
+  does not cover: yours verifies the case, the manager's verifies that nothing else broke
 - After two unsuccessful attempts, stop and escalate with what you ruled out
 
 ## Visual baselines

@@ -2,7 +2,7 @@
 description: Audit test code against the repository conventions
 argument-hint:
   [file or directory, defaults to everything changed on this branch]
-allowed-tools: Task, Read, Grep, Glob, Bash
+allowed-tools: Agent, Read, Grep, Glob, Bash
 ---
 
 Delegate to the **playwright-test-reviewer** agent. It is read-only: it reports, it does not fix.

@@ -1,7 +1,7 @@
 ---
 description: Correct or retire an existing case that is wrong or obsolete, in any of the three suites
 argument-hint: <case id or spec file>
-allowed-tools: Task, Read, Edit, Write, Grep, Glob, Bash
+allowed-tools: Agent, Read, Edit, Write, Grep, Glob, Bash
 ---
 
 Delegate to the **playwright-test-manager** agent, workflow W6.

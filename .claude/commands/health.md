@@ -1,7 +1,7 @@
 ---
 description: Read the suite's health from the runs on disk or the published trend, per suite
 argument-hint: [suite, defaults to all three]
-allowed-tools: Task, Read, Grep, Glob, Bash
+allowed-tools: Agent, Read, Grep, Glob, Bash
 ---
 
 Delegate to the **playwright-test-manager** agent, workflow W8.

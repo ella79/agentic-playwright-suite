@@ -1,7 +1,7 @@
 ---
 description: Explore a feature area on the live site via MCP and write a test plan
 argument-hint: <feature area, e.g. "recommended items carousel">
-allowed-tools: Task, Read, Write, Grep, Glob, mcp__playwright-test__planner_setup_page, mcp__playwright-test__planner_save_plan, mcp__playwright-test__browser_navigate, mcp__playwright-test__browser_snapshot, mcp__playwright-test__browser_click, mcp__playwright-test__browser_type, mcp__playwright-test__browser_evaluate
+allowed-tools: Agent, Read, Write, Grep, Glob, mcp__playwright-test__planner_setup_page, mcp__playwright-test__planner_save_plan, mcp__playwright-test__browser_navigate, mcp__playwright-test__browser_snapshot, mcp__playwright-test__browser_click, mcp__playwright-test__browser_type, mcp__playwright-test__browser_evaluate
 ---
 
 Delegate to the **playwright-test-planner** agent.
