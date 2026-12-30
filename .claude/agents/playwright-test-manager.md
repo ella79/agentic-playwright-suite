@@ -98,10 +98,11 @@ code and message. That is a live page and reading it is what the planner does, s
 way you would send it to any other: it explores and reports, and the plan is written from what it
 found. Do not write that plan yourself -- the boundary holds for all three suites.
 
-**The generator cannot write the spec.** Its pipeline opens with `generator_setup_page` and writes
-from the browser log that produces, and an API call leaves nothing in that log. So the client and the
-spec come from you, against the plan the planner reported. This is the one step where this suite
-differs from the other two.
+**The generator writes the client and the spec.** It skips `generator_setup_page`, which has no page
+to set up, and verifies the endpoint instead: `browser_navigate` to the application, then
+`browser_evaluate` to `fetch` what the plan names, on the same origin, so the status and the shape it
+asserts on are ones it watched arrive. Its rules carry the rest. You delegate and judge, as in W2 and
+W3 -- the division does not change for this suite.
 
 | Step   | Where                                                                                                                                                                                        | What decides it                                                                                                                |
 | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |

@@ -92,7 +92,7 @@ The caller supplies the case in this shape:
 <test-suite>  Verbatim name of the test spec group, without the ordinal, like "Cart Page"
 <test-name>   Name of the test case without the ordinal, like "A product added ... appears in the cart"
 <test-file>   File to save the test into, like tests/e2e/cart/cart.spec.ts
-<seed-file>   Seed file path from the test plan
+<seed-file>   Seed file path from the test plan, absent for an API case, which seeds no session
 <body>        Test case content including steps and expectations
 ```
 
@@ -103,6 +103,8 @@ rules are present without being fetched. Their `references/` files are not: read
 you need when you need it.
 
 ## Page objects, always
+
+Except for an API case, which has none: see the third kind above.
 
 - Every locator is a `readonly` property on a page object in `utils/pageObjects/`. Never inline a
   locator in a spec and never call `page.click()` or `page.fill()` from a test.
@@ -124,7 +126,7 @@ you need when you need it.
 - Any test needing a signed-in user takes the `uniqueAccount` fixture, which registers a throwaway
   account and deletes it afterwards. Do not register accounts by hand.
 
-## Two kinds of case
+## Three kinds of case
 
 **Functional**, in `tests/e2e/<area>/`: the behaviour is the assertion. Web-first matchers, `test.step`
 only for distinct phases, the case reaches its state through page object methods.
@@ -134,6 +136,39 @@ interaction needed to reach the state, then exactly one `toHaveScreenshot` whose
 plan. No behavioural assertions beyond reaching the state, and **never generate or commit a
 baseline**: that is a separate, human-reviewed step. The visual skill holds the thresholds and the
 masking rules.
+
+**API**, in `tests/api/<area>.api.spec.ts`: the response is the assertion, and there is no page. Two
+things change and nothing else does.
+
+You do not open with `generator_setup_page`, because the scenario has no page to set up. You verify
+the same way all the same: `browser_navigate` to the application, then `browser_evaluate` to `fetch`
+the endpoint the plan names. It answers on the same origin, so you see the real status, the real
+shape and the real message before you write a line. A response you assert on is one you watched
+arrive, exactly as a locator is one you saw in a snapshot. Write the file with `Write` rather than
+`generator_write_test`, which builds from a browser log an API call never enters.
+
+The page object section does not apply. The call goes through a client in `utils/apiClients/`, one
+class per resource area wrapping `request`; extend the area's class before adding a second. Take
+`test` and `expect` from `utils/fixtures/testFixtures.ts`, never from `@playwright/test`:
+`allureLabels` is an auto fixture there, and a spec that bypasses it passes every check and vanishes
+from the dashboard. Name `request` in the signature and nothing else -- the page object fixtures
+declared in that file are built only when a test asks for one.
+
+**A case that uses a client is not thereby an API case.** What decides the kind is the plan the case
+came from and the file it goes into, nothing else. A functional or visual case may reach for a client
+for either of the two reasons the suite already does: as an oracle, where the endpoint states what
+the page ought to be showing and the case compares the two, as `home.spec.ts` does with the brand and
+product lists; or to reach a state and clean it up without driving the form that produces it, as
+`signup.vr.spec.ts` does. Such a case stays functional or visual -- page objects for everything the
+user sees, the client only for the part no user performs -- and the screenshot or the behaviour is
+still the assertion. A pure API case is the other thing: no page at all, the response is the
+assertion.
+
+Either way the client is instantiated where it is used, `new SomeApiClient(request)`, not taken as a
+fixture. The skill says why, next to the page object rule it appears to contradict.
+
+And it is shared. The functional suite reaches for one in four of its files and the visual suite in
+one, so a signature you change breaks specs in suites your case never touched.
 
 ## Before you write the file
 

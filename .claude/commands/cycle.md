@@ -16,11 +16,9 @@ suite. Either way it starts at W1, which answers an already covered state with i
 Step order is planner, generator one case at a time, reviewer on the changed files, static checks,
 the case, the suite, healer on failure, then `specs/STATUS.md`.
 
-The API pass changes one step of that order, and W10 says which: the planner still writes the plan,
-exploring `/api_list` where the contract is published instead of the feature's own page, but the
-generator cannot write the spec, because its pipeline writes from a browser log an API call never
-reaches. The client and the spec come from the manager. Everything else, from the reviewer onward,
-is unchanged.
+The API pass keeps that order and changes what each step reaches for: the planner explores
+`/api_list`, where the contract is published, instead of the feature's own page, and the generator
+verifies by fetching the endpoint rather than by walking the page. Same agents, same sequence.
 
 The review step is not optional because the tests pass. Report the cycle as a table: file, cases
 added, review findings, final run result.

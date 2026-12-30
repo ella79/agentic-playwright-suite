@@ -8,11 +8,10 @@ Delegate to the **playwright-test-generator** agent.
 
 Case to implement: $ARGUMENTS
 
-**An API case does not come here.** The generator's pipeline opens with `generator_setup_page` and
-writes from the browser log it produces, so a case with no page stops at its first tool. Send an
-`API-` case to the **playwright-test-manager** agent for W10 instead, which authors it from the
-published contract. The rest of this file -- the static checks, the healer for the run, the
-`STATUS.md` row -- applies to it unchanged.
+An `API-` case comes here too. The generator skips `generator_setup_page` for it, which has no page
+to set up, and verifies by fetching the endpoint through `browser_evaluate` instead. Its rules hold
+the rest: the client in `utils/apiClients/`, the import that keeps Allure labelling, `request` as the
+only fixture named.
 
 Requirements:
 
@@ -20,7 +19,8 @@ Requirements:
 - Follow `.claude/skills/playwright-pageobject-testing/SKILL.md`. For a visual case, also follow
   `.claude/skills/playwright-visual-regression/SKILL.md`.
 - Reuse existing page objects before writing new ones. Any new class extends `BaseAppPage` or
-  `BaseComponentPage` and is exported from `utils/pageObjects/index.ts`.
+  `BaseComponentPage` and is exported from `utils/pageObjects/index.ts`. For an API case the same
+  rule applies to the client in `utils/apiClients/`: extend the area's class before adding a second.
 
 When it returns, run `yarn typecheck && yarn lint` yourself: the generator holds no shell, and neither
 does any of Playwright's three agents.

@@ -99,14 +99,14 @@ something narrower than it received.
 6. **Heal.** If a case fails, the healer establishes the cause before changing anything, then
    classifies it under the policy in the [README](../README.md#when-a-test-goes-flaky).
 
-**The API suite changes one link of that chain, step 3.** Steps 1 and 2 hold: the contract the
-application publishes is itself a page, at `/api_list`, so the planner explores and reports it the
-way it does any other, and the plan is written from what it found. Step 3 is where it breaks. The
-generator writes from the log `generator_setup_page` and the browser produce, and an API call leaves
-nothing in that log, so the spec comes from the manager instead, under W10, together with the API
-client under `utils/apiClients/` that takes the page object's place in step 4. From the reviewer
-onward nothing changes: the reviewer audits API plans and specs by the same standard, and the
-healer's `test_run` takes the `api` project like any other.
+**The API suite runs the same chain, reaching for different things.** The contract the application
+publishes is itself a page, at `/api_list`, so step 1 explores it the way it explores any other and
+step 2 writes the plan from what it found. In step 3 the generator skips `generator_setup_page`,
+which has no page to set up, and proves the case by fetching the endpoint through `browser_evaluate`
+on the same origin -- a response it watched arrive, as a locator is one it saw in a snapshot. Step 4
+puts the call in a client under `utils/apiClients/` rather than a page object. The reviewer audits
+the result against the API items of its checklist, and the healer's `test_run` takes the `api`
+project like any other. Same agents, same order, one artefact swapped at each end.
 
 The manager runs that chain for one area and decides which area is next. Its
 workflows cover the cases a suite actually meets: a coverage request, a new

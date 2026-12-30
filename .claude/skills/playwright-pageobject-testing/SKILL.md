@@ -116,7 +116,7 @@ under `utils/` is shared by both.
 | Baselines        | Visual suite     | Next to the visual spec                        | Chromium on Linux                                                           |
 | API plan         | API suite        | `specs/api-test-plans/<area>-api-test-plan.md` | [references/api-plan-template.md](references/api-plan-template.md)          |
 | API spec         | API suite        | `tests/api/<area>.api.spec.ts`                 | No `page`, no `setup` dependency — the `request` fixture only               |
-| API client       | API suite        | `utils/apiClients/<area>ApiClient.ts`          | One class per resource area, wraps `request`, mirrors a page object's shape |
+| API client       | **All three**    | `utils/apiClients/<area>ApiClient.ts`          | One class per resource area, wraps `request`, mirrors a page object's shape |
 | Page object      | **Both**         | `utils/pageObjects/<area>/<name>Page.ts`       | Above, under Page Object Structure                                          |
 | Component object | **Both**         | `utils/pageObjects/shared/<name>Modal.ts`      | Root-scoped, `BaseComponentPage`                                            |
 | Fixture          | **Both**         | `utils/fixtures/testFixtures.ts`               | One per page object                                                         |
@@ -263,6 +263,12 @@ rest, and the data stays behind. The fixture's teardown runs either way.
 - Assert observable outcomes, not implementation. `await expect(page).toHaveURL(url.checkout)` is a
   real assertion; checking that a click handler ran is not.
 - One scenario, one reason to fail. If a test needs five unrelated assertions it is two tests.
+- **A client is instantiated, a page object is injected.** `new SomePage(page)` in a spec is an
+  anti-pattern and `new SomeApiClient(request)` is not, which looks inconsistent until you see what
+  each one costs. A page object carries locators the whole suite shares, so a second instance is a
+  second place a selector can drift; the fixture makes one. A client is a thin wrapper over
+  `request`, holds no state, and is reached from all three suites, so a fixture for each area in each
+  suite would be bookkeeping for nothing.
 - **The verdict belongs to the spec, the wait belongs to the page object.** A page object may use
   `expect` on the state its own method promises -- `toHaveURL` after a navigation, `toHaveCount` after
   a removal, `toBeVisible` on what a click reveals -- so the method does not return before the page
