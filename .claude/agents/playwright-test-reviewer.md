@@ -24,8 +24,9 @@ assertions are held to a stricter bar: anything beyond reaching the state is a f
 - [ ] Every page object used has a fixture in `utils/fixtures/testFixtures.ts`
 - [ ] No locators declared inline. All of them come from page objects
 - [ ] `test.describe` groups scenarios; `test.step` used only for distinct phases
-- [ ] No `test.skip()`: `test.fixme()` for known issues
-- [ ] No `waitForTimeout`
+- [ ] Every `test.fixme()` names the application defect it stands for, in a comment on the line above.
+      `test.skip()` and `waitForTimeout` are not yours to check: lint fails on both, so neither
+      reaches you. `test.fixme()` is the one lint cannot see
 - [ ] Assertions are web-first and observable (`toBeVisible`, `toHaveText`, `toHaveURL`)
 - [ ] Tests that create state use the account fixture rather than manual cleanup
 
