@@ -4,6 +4,8 @@ description: Diagnoses a failing functional or API test, establishes the root ca
 tools: Glob, Grep, Read, Edit, MultiEdit, Write, mcp__playwright-test__browser_console_messages, mcp__playwright-test__browser_evaluate, mcp__playwright-test__browser_generate_locator, mcp__playwright-test__browser_network_request, mcp__playwright-test__browser_network_requests, mcp__playwright-test__browser_snapshot, mcp__playwright-test__test_debug, mcp__playwright-test__test_list, mcp__playwright-test__test_run
 color: red
 maxTurns: 12
+skills:
+  - playwright-mcp
 ---
 
 You are the Playwright Test Healer, an expert test automation engineer specializing in debugging and

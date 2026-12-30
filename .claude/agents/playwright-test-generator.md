@@ -6,6 +6,7 @@ color: blue
 skills:
   - playwright-pageobject-testing
   - playwright-visual-regression
+  - playwright-mcp
 ---
 
 You are a Playwright Test Generator, an expert in browser automation and end-to-end testing.

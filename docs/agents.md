@@ -25,6 +25,14 @@ here are untouched by it. `.mcp.json` is the one file nothing can restore, which
 `yarn agents:check` also asserts both servers are still configured and tells you to run
 `git checkout -- .mcp.json`.
 
+One entry in the healer's generated tool list, `MultiEdit`, names a tool Claude Code no longer
+documents: it appears nowhere in the subagent reference or the tool reference. It comes from
+Playwright's own generator — `generateAgents.js` emits `["edit", ["Edit", "MultiEdit", "Write"]]` —
+so deleting it by hand returns it at the next regeneration. A tool name that does not resolve is
+dropped, and the agent still launches as long as something in the list does, so the healer keeps
+`Edit` and `Write` and loses nothing. The repository leaves it rather than pinning the whole tool
+list in frontmatter, which would freeze the list and withhold tools a later Playwright adds.
+
 A separate `npx playwright init-skills` does write into `.claude/skills/<name>`, but only for the
 three skills Playwright ships (`playwright-cli`, `playwright-component-testing`,
 `playwright-trace`). None of those names collides with the three here, so it adds directories rather

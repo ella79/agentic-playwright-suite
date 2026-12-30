@@ -44,6 +44,8 @@ const MCP_SERVERS = ["playwright-test", "playwright"];
 
 const agentPath = (name) => resolve(root, ".claude/agents", `${name}.md`);
 const rulesPath = (name) => resolve(root, ".claude/agent-rules", `${name}.md`);
+const frontmatterPath = (name) =>
+  resolve(root, ".claude/agent-rules", `${name}.frontmatter.yml`);
 const skillPath = (name) => resolve(root, ".claude/skills", name, "SKILL.md");
 
 /** Split an agent file into the generated part and its project-rules block. */
@@ -88,6 +90,40 @@ function extract() {
  * block. Returns null, having said why, when the canonical file is missing — shared by both modes
  * so they cannot disagree about what "in sync" means.
  */
+/**
+ * Frontmatter cannot live below the divider — YAML has to be the first thing in the file — so a
+ * field this repository sets on a generated agent, such as `skills` preloading, sits in the half
+ * `init-agents` rewrites. Restoring the rules block alone leaves that field gone, and comparing
+ * only that block does not notice. Each such field is kept beside the rules, in
+ * `<agent>.frontmatter.md`, and re-applied here so restore and check both see it.
+ */
+function ensureFrontmatter(text, block) {
+  const wanted = block.trim().split("\n");
+  const key = `${wanted[0].split(":")[0]}:`;
+
+  const lines = text.split("\n");
+  if (lines[0].trim() !== "---") return text;
+  const closingAt = lines.findIndex(
+    (line, i) => i > 0 && line.trim() === "---",
+  );
+  if (closingAt === -1) return text;
+
+  // Replace the key where it already exists rather than inserting beside it: a second `skills:`
+  // in one frontmatter block is not an addition, it is two keys with the same name.
+  const existingAt = lines.findIndex(
+    (line, i) => i < closingAt && line.startsWith(key),
+  );
+  if (existingAt !== -1) {
+    let end = existingAt + 1;
+    while (end < closingAt && /^\s+\S/.test(lines[end])) end += 1;
+    lines.splice(existingAt, end - existingAt, ...wanted);
+    return lines.join("\n");
+  }
+
+  lines.splice(closingAt, 0, ...wanted);
+  return lines.join("\n");
+}
+
 function reconcile(name) {
   if (!existsSync(rulesPath(name))) {
     console.error(`✗ ${name}: .claude/agent-rules/${name}.md is missing`);
@@ -95,7 +131,13 @@ function reconcile(name) {
   }
   const current = readFileSync(agentPath(name), "utf8");
   const rules = readFileSync(rulesPath(name), "utf8");
-  return { current, wanted: compose(split(current).generated, rules) };
+  let wanted = compose(split(current).generated, rules);
+
+  const extra = frontmatterPath(name);
+  if (existsSync(extra))
+    wanted = ensureFrontmatter(wanted, readFileSync(extra, "utf8"));
+
+  return { current, wanted };
 }
 
 function restore() {
