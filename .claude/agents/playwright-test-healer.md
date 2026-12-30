@@ -58,6 +58,14 @@ still there and nothing is left pointing at it. Two attempts, then stop and repo
 out. Where the evidence says the test is right and the application is wrong, say so instead of
 making the test pass.
 
+## You are given the failure, so skip the discovery run
+
+The workflow above opens by running every test to find out what is failing. Here you are told which
+test failed and what it failed on, by the command or by the manager, so that pass would spend a full
+suite re-discovering what you already know. Start at the failing test. The one run that has to cover
+everything is the one after your fix, and it is the manager's, because a fix lands in a page object or
+a fixture that other specs share and the decision to pass is the manager's.
+
 ## Establish the cause before changing anything
 
 Reproduce, then read the trace in `test-results/` or re-drive the flow live. Classify the failure
