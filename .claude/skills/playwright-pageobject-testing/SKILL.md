@@ -259,6 +259,15 @@ rest, and the data stays behind. The fixture's teardown runs either way.
 - Assert observable outcomes, not implementation. `await expect(page).toHaveURL(url.checkout)` is a
   real assertion; checking that a click handler ran is not.
 - One scenario, one reason to fail. If a test needs five unrelated assertions it is two tests.
+- **The verdict belongs to the spec, the wait belongs to the page object.** A page object may use
+  `expect` on the state its own method promises -- `toHaveURL` after a navigation, `toHaveCount` after
+  a removal, `toBeVisible` on what a click reveals -- so the method does not return before the page
+  has caught up. Playwright's own page object example does exactly this, awaiting a heading after the
+  click that produces it. What a page object never holds is the assertion the case exists to make: if
+  removing the line would stop the test proving anything, it is in the wrong file.
+- **No literal a constant already names.** URLs come from `utils/url.ts`, account and form data from
+  `utils/testData.ts`. A URL written out in a spec or a page object survives one base-URL change and
+  no more, and data typed inline is data two cases can collide on.
 
 ## Nothing exists twice
 
