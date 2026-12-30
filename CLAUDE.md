@@ -74,7 +74,22 @@ delegates to the four specialists.
 | `playwright-test-healer`    | Diagnoses failures, edits specs     | `init-agents` |
 
 Planner, generator and healer are regenerated after a Playwright upgrade with
-`npx playwright init-agents --loop=claude`; re-append the project rules section each one ends with.
+`npx playwright init-agents --loop=claude`, which rewrites everything above each one's
+`# Project rules for this repository` divider. The block below that divider is this repository's
+own, so it is kept in `.claude/agent-rules/<agent>.md` rather than retyped from memory:
+
+- `yarn agents:restore` re-attaches every block after a regeneration, and is idempotent.
+- `yarn agents:check` fails if an agent lost its block or it drifted from `.claude/agent-rules/`,
+  and if a `SKILL.md` lost the project section that identifies it. It runs in `static-checks`, so a
+  forgotten restore fails the gate instead of shipping an agent stripped of this repo's conventions.
+- Anything that must survive regeneration belongs **below** the divider. A correction written above
+  it is overwritten by the next `init-agents`, so state it below as an override instead.
+
+What `init-agents --loop=claude` actually writes, from `playwright/lib/agents/generateAgents.js`:
+`.claude/agents/<agent>.md` and **`.mcp.json`**, both unconditionally; `specs/README.md` and the
+seed file only when they are absent. It never writes `.claude/skills/`, so the three skills here are
+safe. `.mcp.json` is the one file nothing can restore — recover it with
+`git checkout -- .mcp.json`, which `yarn agents:check` tells you to do if either server is gone.
 
 Slash commands in `.claude/commands/` invoke them: `/coverage`, `/plan`, `/implement`, `/review`, `/heal`, `/cycle`, `/baseline`, `/triage`.
 

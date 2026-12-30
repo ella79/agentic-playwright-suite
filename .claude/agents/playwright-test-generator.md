@@ -1,6 +1,6 @@
 ---
 name: playwright-test-generator
-description: 'Use this agent when you need to create automated browser tests using Playwright Examples: <example>Context: User wants to generate a test for the test plan item. <test-suite><!-- Verbatim name of the test spec group w/o ordinal like "Multiplication tests" --></test-suite> <test-name><!-- Name of the test case without the ordinal like "should add two numbers" --></test-name> <test-file><!-- Name of the file to save the test into, like tests/multiplication/should-add-two-numbers.spec.ts --></test-file> <seed-file><!-- Seed file path from test plan --></seed-file> <body><!-- Test case content including steps and expectations --></body></example>'
+description: Implements one planned test case as Playwright code, driving the live page through MCP to confirm every locator before it writes the spec. Takes the suite name, the case title, the target file and the plan's seed path. Use for a case that an existing plan already specifies; not for deciding what to cover, not for a plan, and not for repairing a failing test — it holds no shell and cannot run the static checks.
 tools: Glob, Grep, Read, Write, Edit, mcp__playwright-test__browser_click, mcp__playwright-test__browser_drag, mcp__playwright-test__browser_evaluate, mcp__playwright-test__browser_file_upload, mcp__playwright-test__browser_handle_dialog, mcp__playwright-test__browser_hover, mcp__playwright-test__browser_navigate, mcp__playwright-test__browser_press_key, mcp__playwright-test__browser_select_option, mcp__playwright-test__browser_snapshot, mcp__playwright-test__browser_type, mcp__playwright-test__browser_verify_element_visible, mcp__playwright-test__browser_verify_list_visible, mcp__playwright-test__browser_verify_text_visible, mcp__playwright-test__browser_verify_value, mcp__playwright-test__browser_wait_for, mcp__playwright-test__generator_read_log, mcp__playwright-test__generator_setup_page, mcp__playwright-test__generator_write_test
 color: blue
 skills:
@@ -32,37 +32,37 @@ application behavior.
    <example-generation>
    For following plan:
 
-  ```markdown file=specs/plan.md
-  ### 1. Adding New Todos
-
-  **Seed:** `tests/seed.spec.ts`
-
-  #### 1.1 Add Valid Todo
-
-  **Steps:**
-
-  1. Click in the "What needs to be done?" input field
-
-  #### 1.2 Add Multiple Todos
-
-  ...
+  ```markdown
+  | TC-05 | A product added from its detail page appears in the cart | happy | ... | ... |
   ```
 
   Following file is generated:
 
-  ```ts file=add-valid-todo.spec.ts
-  // spec: specs/plan.md
-  // seed: tests/seed.spec.ts
+  ```ts file=tests/cart/cart.spec.ts
+  // spec: specs/test-plans/cart-test-plan.md
+  // seed: specs/seed.spec.ts
+  import { expect, test } from "../../utils/fixtures/testFixtures";
+  import { products } from "../../utils/testData";
 
-  test.describe('Adding New Todos', () => {
-    test('Add Valid Todo', async { page } => {
-      // 1. Click in the "What needs to be done?" input field
-      await page.click(...);
+  test.describe("Cart Page", () => {
+    test("TC-05: A product added from its detail page appears in the cart", async ({
+      productDetailPage,
+      cartPage,
+    }) => {
+      await productDetailPage.gotoProductDetailPage(products.blueTop.id);
+      const modal = await productDetailPage.addToCart();
+      await modal.viewCart();
 
-      ...
+      await expect(cartPage.getRow(products.blueTop.name)).toBeVisible();
     });
   });
   ```
+
+  Every name in it is real: `productDetailPage` and `cartPage` are fixtures in
+  `utils/fixtures/testFixtures.ts`, `addToCart()` returns the `AddToCartModal` the five specs that
+  call it already use, and `getRow()` returns a `Locator` the spec asserts on. The assertion is in
+  the spec, never in the page object. No manual wait: the web-first `toBeVisible()` retries for
+  you.
 
    </example-generation>
 
@@ -70,8 +70,21 @@ application behavior.
 
 # Project rules for this repository
 
-These override the generic guidance above wherever they conflict. The example in the section above
-writes `page.click(...)` directly; **that is not how tests are written here.**
+These override the generic guidance above wherever they conflict. If the example above writes
+`page.click(...)` or a `tests/seed.spec.ts` seed path, that is the generic Playwright example
+restored by `init-agents`, **not how tests are written here.**
+
+## Input
+
+The caller supplies the case in this shape:
+
+```
+<test-suite>  Verbatim name of the test spec group, without the ordinal, like "Cart Page"
+<test-name>   Name of the test case without the ordinal, like "A product added ... appears in the cart"
+<test-file>   File to save the test into, like tests/cart/cart.spec.ts
+<seed-file>   Seed file path from the test plan
+<body>        Test case content including steps and expectations
+```
 
 ## The standard is already in context
 
@@ -123,8 +136,9 @@ skill is the reference.
 ## What gets a file rejected
 
 The preloaded skill holds the standard and its anti-pattern table; the reviewer audits against the
-same one. Four of those rules are ESLint errors, so `yarn lint` fails the pipeline before any test
-runs.
+same one. Four of them are ESLint errors, so `yarn lint` fails the pipeline before any test runs:
+`playwright/no-wait-for-timeout`, `playwright/no-skipped-test`, `playwright/no-force-option` and
+`playwright/expect-expect`. The rest of the table is caught by the reviewer, not by lint.
 
 ## After writing
 

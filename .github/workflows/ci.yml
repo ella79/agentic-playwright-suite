@@ -189,6 +189,13 @@ jobs:
       - name: Prettier
         run: yarn stylecheck:ci
 
+      # init-agents rewrites the generated half of planner, generator and healer.
+      # This asserts each still carries its `.claude/agent-rules/` block and each
+      # skill its project sections, so a forgotten `yarn agents:restore` fails
+      # here instead of shipping an agent stripped of this repo's conventions.
+      - name: Agent project rules
+        run: yarn agents:check:ci
+
       - name: Fail if ESLint reported problems
         if: steps.eslint.outcome == 'failure'
         run: |

@@ -223,10 +223,10 @@ test("TC-02: ...", async ({ homePage, guestPage }) => {
 });
 ```
 
-`uniqueAccount` still does its own registration and its own teardown; what changed is that it is no
-longer the only way to reach a signed-in state, only the way to reach a signed-in state that a test
-itself proves the creation of. A test that deletes its own account sets `account.deleted = true` so
-teardown does not try again.
+`uniqueAccount` does its own registration and its own teardown. It is the way to reach a signed-in
+state that a test itself proves the creation of; a case that only needs _some_ signed-in user
+inherits the shared session instead. A test that deletes its own account sets
+`account.deleted = true` so teardown does not try again.
 
 Every plan states which of the two its cases assume, in its Metadata table's `Precondition` row:
 `Login` for the shared signed-in default, `Guest` for a plan (or a single case inside one) that opts

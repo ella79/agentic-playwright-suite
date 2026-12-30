@@ -1,7 +1,7 @@
 ---
 description: Triage a failing visual case and decide whether its baseline may change
 argument-hint: [case id or spec file, defaults to whatever failed last]
-allowed-tools: Read, Grep, Glob, Bash
+allowed-tools: Task, Read, Grep, Glob, Bash
 ---
 
 Delegate to the **playwright-test-manager** agent, workflow W4.

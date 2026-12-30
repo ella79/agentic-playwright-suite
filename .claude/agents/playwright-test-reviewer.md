@@ -32,9 +32,10 @@ assertions are held to a stricter bar: anything beyond reaching the state is a f
 **Test plans**
 
 - [ ] Named `specs/test-plans/<area>-test-plan.md` or `specs/vr-test-plans/<area>-vr-test-plan.md`
-- [ ] Sections present and in order: a functional plan carries Scope, Preconditions, Test Cases,
-      Locator Notes, Out of Scope; a visual plan carries the header line, Scope, Cases, Notes, Out of
-      Scope
+- [ ] Sections present and in order: a functional plan carries Metadata, Scope, Preconditions, Test
+      Cases, Locator Notes, Out of Scope; a visual plan carries the header line, Metadata, Scope,
+      Cases, Notes, Out of Scope. `Metadata` comes first in both, immediately after the title, and
+      names Page URL, Page Title, Spec File, Page Object, and Baselines for a visual plan
 - [ ] `Seed:` line present, naming `specs/seed.spec.ts`
 - [ ] Table columns exactly `ID | Name | Type | Scenario | Expected`, or
       `ID | Name | Screenshot | State captured` for a visual plan

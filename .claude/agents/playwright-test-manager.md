@@ -136,7 +136,9 @@ divergences. Implement only the missing cases, through W2 for a functional plan 
 one; cases that exist but differ from the plan go to W6. For a visual plan, a case counts as missing
 until its baseline is committed, not when the spec is written. `STATUS.md` ends matching reality.
 
-**W9 · Full coverage for one feature.** The only workflow that spans both suites.
+**W9 · Full coverage for one feature.** The only workflow that spans more than one suite: the
+functional and visual suites for a page, and the API suite where the feature has endpoints of its
+own.
 
 **What counts as a feature here:** a page, a section of one, or an area inside a page. `cart` is a
 page, `contact` is a page, the review form is an area of the product detail page.
@@ -147,13 +149,16 @@ page, `contact` is a page, the review form is an area of the product detail page
 with no visual counterpart is a feature whose visual pass was never run, not a feature that does not
 need one.
 
-So a feature owns four artefacts, however many things it has to cover:
+So a feature owns four artefacts, however many things it has to cover, plus the API pair where it
+has endpoints of its own:
 
 ```
 specs/test-plans/<feature>-test-plan.md        every functional case for it
 tests/<feature>/<name>.spec.ts                  every functional case, implemented
 specs/vr-test-plans/<feature>-vr-test-plan.md   every capture for it
 vr-tests/<feature>.vr.spec.ts                   every capture, implemented
+specs/api-test-plans/<area>-api-test-plan.md    every API case for it, where it has endpoints
+api-tests/<area>.api.spec.ts                    every API case, implemented
 ```
 
 A feature with six things worth testing has six cases inside those files, not six files. Two
@@ -181,16 +186,18 @@ The order inside the cycle is not a preference.
    finding. A capture of the page that merely hosts the control is not coverage of the feature; if
    that page deserves a baseline, it is its own request, through W1.
 
-6. **Both tables in `STATUS.md`,** each from its own run.
+6. **Every table the cycle touched in `STATUS.md`** — Functional, Visual Regression, and API where
+   the feature has endpoints — each from its own run.
 
 Report once, at the end, with both suites in one table: cases added per suite, review findings, run
 results, and the baselines a human approved.
 
 **W8 · Health check.** Know which file holds the run you mean. `reports/results.json` is written by
 the JSON reporter, which the config enables **only under `CI`**: locally it is stale and reading it
-reports someone else's run. A local run writes `reports/junit/results.xml` and `allure-results/`,
-and every run overwrites them, including a single-case one, so read them immediately after the run
-you care about. For the pipeline, the published `metrics/` page holds the trend. You have no
+reports someone else's run. A local run writes `allure-results/`, shared by every suite, and a junit
+file named for the suite — `reports/junit/results.xml` functionally, `results-vr.xml` and
+`results-api.xml` for the other two. Each run overwrites its own, including a single-case one, so
+read them immediately after the run you care about. For the pipeline, the published `metrics/` page holds the trend. You have no
 browser: read the local files, or fetch the published one through `Bash`. Pass rate, flaky rate, p50, p95, repeat offenders, per suite. A case that only passes on a retry is a failing case. Read a functional flake as a
 race or leftover state, and a visual flake as an unstable capture, which is fixed in state
 preparation. Propose actions, not numbers.
