@@ -1,7 +1,6 @@
 // spec: specs/api-test-plans/account-api-test-plan.md
 import { expect, test } from "../../utils/fixtures/testFixtures";
 import {
-  AccountApiClient,
   type ApiResponseBody,
   type UserDetailBody,
 } from "../../utils/apiClients/accountApiClient";
@@ -10,17 +9,16 @@ import { buildAccount } from "../../utils/testData";
 
 test.describe("Account API", () => {
   test("API-01: Creating an account with valid data succeeds", async ({
-    request,
+    accountApi,
   }) => {
-    const client = new AccountApiClient(request);
     const account = buildAccount();
 
-    const body = await client.createAccount(account);
+    const body = await accountApi.createAccount(account);
 
     expect(body.responseCode).toBe(201);
     expect(body.message).toBe("User created!");
 
-    await client.deleteAccount(account.email, account.password);
+    await accountApi.deleteAccount(account.email, account.password);
   });
 
   test("API-02: Creating an account with a required field missing is rejected", async ({
@@ -37,18 +35,17 @@ test.describe("Account API", () => {
   });
 
   test("API-03: Creating an account with an already-registered email is rejected", async ({
-    request,
+    accountApi,
   }) => {
-    const client = new AccountApiClient(request);
     const account = buildAccount();
-    await client.createAccount(account);
+    await accountApi.createAccount(account);
 
-    const body = await client.createAccount(account);
+    const body = await accountApi.createAccount(account);
 
     expect(body.responseCode).toBe(400);
     expect(body.message).toBe("Email already exists!");
 
-    await client.deleteAccount(account.email, account.password);
+    await accountApi.deleteAccount(account.email, account.password);
   });
 
   test("API-04: An unsupported method on the account endpoint is rejected", async ({
@@ -60,27 +57,25 @@ test.describe("Account API", () => {
   });
 
   test("API-05: Verifying login with correct credentials succeeds", async ({
-    request,
+    accountApi,
   }) => {
-    const client = new AccountApiClient(request);
     const account = buildAccount();
-    await client.createAccount(account);
+    await accountApi.createAccount(account);
 
-    const body = await client.verifyLogin(account.email, account.password);
+    const body = await accountApi.verifyLogin(account.email, account.password);
 
     expect(body.responseCode).toBe(200);
     expect(body.message).toBe("User exists!");
 
-    await client.deleteAccount(account.email, account.password);
+    await accountApi.deleteAccount(account.email, account.password);
   });
 
   test("API-06: Verifying login with an unregistered email is rejected", async ({
-    request,
+    accountApi,
   }) => {
-    const client = new AccountApiClient(request);
     const unregistered = buildAccount();
 
-    const body = await client.verifyLogin(
+    const body = await accountApi.verifyLogin(
       unregistered.email,
       unregistered.password,
     );
@@ -90,13 +85,12 @@ test.describe("Account API", () => {
   });
 
   test("API-07: Looking up a user by email returns their profile", async ({
-    request,
+    accountApi,
   }) => {
-    const client = new AccountApiClient(request);
     const account = buildAccount();
-    await client.createAccount(account);
+    await accountApi.createAccount(account);
 
-    const body = await client.getUserDetailByEmail(account.email);
+    const body = await accountApi.getUserDetailByEmail(account.email);
 
     expect(body.responseCode).toBe(200);
     // Asserted above; narrows the union so the fields below type-check.
@@ -104,24 +98,23 @@ test.describe("Account API", () => {
     expect(found.user.email).toBe(account.email);
     expect(found.user.name).toBe(account.name);
 
-    await client.deleteAccount(account.email, account.password);
+    await accountApi.deleteAccount(account.email, account.password);
   });
 
   test("API-08: Deleting an account removes it, confirmed by a repeat lookup", async ({
-    request,
+    accountApi,
   }) => {
-    const client = new AccountApiClient(request);
     const account = buildAccount();
-    await client.createAccount(account);
+    await accountApi.createAccount(account);
 
-    const deleteBody = await client.deleteAccount(
+    const deleteBody = await accountApi.deleteAccount(
       account.email,
       account.password,
     );
     expect(deleteBody.responseCode).toBe(200);
     expect(deleteBody.message).toBe("Account deleted!");
 
-    const lookupBody = await client.getUserDetailByEmail(account.email);
+    const lookupBody = await accountApi.getUserDetailByEmail(account.email);
     expect(lookupBody.responseCode).toBe(404);
   });
 
@@ -152,25 +145,24 @@ test.describe("Account API", () => {
   });
 
   test("API-18: Updating an account's details succeeds", async ({
-    request,
+    accountApi,
   }) => {
-    const client = new AccountApiClient(request);
     const account = buildAccount();
-    await client.createAccount(account);
+    await accountApi.createAccount(account);
 
     const updated = { ...account, company: "Updated Inc." };
-    const body = await client.updateAccount(updated);
+    const body = await accountApi.updateAccount(updated);
 
     expect(body.responseCode).toBe(200);
     expect(body.message).toBe("User updated!");
 
-    const lookupBody = await client.getUserDetailByEmail(account.email);
+    const lookupBody = await accountApi.getUserDetailByEmail(account.email);
     expect(lookupBody.responseCode).toBe(200);
     // Asserted above; narrows the union so `user` type-checks below.
     const found = lookupBody as Extract<UserDetailBody, { responseCode: 200 }>;
     expect(found.user.email).toBe(account.email);
 
-    await client.deleteAccount(account.email, account.password);
+    await accountApi.deleteAccount(account.email, account.password);
   });
 
   test("API-19: Updating an account with a required field missing is rejected", async ({

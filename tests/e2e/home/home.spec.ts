@@ -2,16 +2,15 @@
 // seed: specs/seed.spec.ts
 import { type Locator } from "@playwright/test";
 import { expect, test } from "../../../utils/fixtures/testFixtures";
-import { CatalogApiClient } from "../../../utils/apiClients/catalogApiClient";
 import { HomePage } from "../../../utils/pageObjects";
 import { buildAccount, products } from "../../../utils/testData";
 import { url } from "../../../utils/url";
 
 test.describe("Home Page", () => {
   test("TC-01: Every section of the home page renders, and the newsletter subscription works", async ({
-    page,
-    request,
+    catalogApi,
     homePage,
+    page,
   }) => {
     await homePage.gotoHomePage();
     await expect(page).toHaveTitle("Automation Exercise");
@@ -29,7 +28,7 @@ test.describe("Home Page", () => {
     });
 
     await test.step("the brands sidebar lists exactly what the API's catalog names", async () => {
-      const catalog = await new CatalogApiClient(request).getBrandsList();
+      const catalog = await catalogApi.getBrandsList();
       const brandNames = [
         ...new Set(catalog.brands.map((brand) => brand.brand)),
       ];
@@ -108,8 +107,8 @@ test.describe("Home Page", () => {
   });
 
   test("TC-03: The hero's Test Cases and API Testing buttons open their own pages", async ({
-    page,
     homePage,
+    page,
   }) => {
     await homePage.gotoHomePage();
 
@@ -126,9 +125,9 @@ test.describe("Home Page", () => {
   });
 
   test("TC-04: Selecting a category or a brand filters the catalog accordingly", async ({
-    page,
-    request,
+    catalogApi,
     homePage,
+    page,
     productsPage,
   }) => {
     await test.step("a category opens a listing of matching products", async () => {
@@ -139,7 +138,7 @@ test.describe("Home Page", () => {
         productsPage.getCategoryResultsHeading("Women", "Dress"),
       ).toBeVisible();
 
-      const catalog = await new CatalogApiClient(request).getProductsList();
+      const catalog = await catalogApi.getProductsList();
       const expectedCount = catalog.products.filter(
         (product) =>
           product.category.usertype.usertype === "Women" &&
@@ -155,7 +154,7 @@ test.describe("Home Page", () => {
       await expect(page).toHaveURL(/\/brand_products\/Madame$/);
       await expect(productsPage.getBrandResultsHeading("Madame")).toBeVisible();
 
-      const catalog = await new CatalogApiClient(request).getProductsList();
+      const catalog = await catalogApi.getProductsList();
       const expectedCount = catalog.products.filter(
         (product) => product.brand === "Madame",
       ).length;
@@ -165,8 +164,8 @@ test.describe("Home Page", () => {
   });
 
   test("TC-05: The main navigation reaches every page it links to", async ({
-    page,
     homePage,
+    page,
   }) => {
     await homePage.gotoHomePage();
 

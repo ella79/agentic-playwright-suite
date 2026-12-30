@@ -1,7 +1,6 @@
 // spec: specs/test-plans/login-test-plan.md
 // seed: specs/seed.spec.ts
 import { expect, test } from "../../../utils/fixtures/testFixtures";
-import { AccountApiClient } from "../../../utils/apiClients/accountApiClient";
 import { buildAccount } from "../../../utils/testData";
 import { url } from "../../../utils/url";
 
@@ -12,9 +11,9 @@ test.use({ storageState: { cookies: [], origins: [] } });
 
 test.describe("Login Page", () => {
   test("TC-07: Signing in with wrong credentials is rejected", async ({
-    page,
-    loginPage,
     homePage,
+    loginPage,
+    page,
   }) => {
     const unregistered = buildAccount();
 
@@ -43,8 +42,8 @@ test.describe("Login Page", () => {
   });
 
   test("TC-09: Logging out returns the visitor to the guest state", async ({
-    page,
     homePage,
+    page,
     uniqueAccount,
   }) => {
     await homePage.gotoHomePage();
@@ -57,9 +56,9 @@ test.describe("Login Page", () => {
   });
 
   test("TC-10: A signed-in user can delete their account, with the deletion confirmed", async ({
-    request,
-    homePage,
+    accountApi,
     confirmationPage,
+    homePage,
     uniqueAccount,
   }) => {
     await homePage.gotoHomePage();
@@ -72,9 +71,7 @@ test.describe("Login Page", () => {
     uniqueAccount.deleted = true;
 
     await test.step("the deletion is confirmed against the API", async () => {
-      const body = await new AccountApiClient(request).getUserDetailByEmail(
-        uniqueAccount.email,
-      );
+      const body = await accountApi.getUserDetailByEmail(uniqueAccount.email);
       expect(body.responseCode).toBe(404);
     });
 

@@ -263,12 +263,13 @@ rest, and the data stays behind. The fixture's teardown runs either way.
 - Assert observable outcomes, not implementation. `await expect(page).toHaveURL(url.checkout)` is a
   real assertion; checking that a click handler ran is not.
 - One scenario, one reason to fail. If a test needs five unrelated assertions it is two tests.
-- **A client is instantiated, a page object is injected.** `new SomePage(page)` in a spec is an
-  anti-pattern and `new SomeApiClient(request)` is not, which looks inconsistent until you see what
-  each one costs. A page object carries locators the whole suite shares, so a second instance is a
-  second place a selector can drift; the fixture makes one. A client is a thin wrapper over
-  `request`, holds no state, and is reached from all three suites, so a fixture for each area in each
-  suite would be bookkeeping for nothing.
+- **A client is a fixture too, and `request` stays for raw HTTP.** `accountApi` and `catalogApi` are
+  declared in `testFixtures.ts` beside the page objects, built on `request` the way a page object is
+  built on `page`. A spec asks for the one it needs by name; no `new` belongs in a spec, for a client
+  any more than for a page object. `request` itself belongs in a signature only when the case calls
+  it directly, which here means a case asserting that an endpoint rejects a method the client does
+  not expose. Playwright's own guidance draws the line in the same place: the `request` fixture for
+  plain API work, a thin domain client where endpoint methods repeat across cases.
 - **The verdict belongs to the spec, the wait belongs to the page object.** A page object may use
   `expect` on the state its own method promises -- `toHaveURL` after a navigation, `toHaveCount` after
   a removal, `toBeVisible` on what a click reveals -- so the method does not return before the page

@@ -1,6 +1,7 @@
 import path from "path";
 import { expect, test as base, type Page } from "@playwright/test";
 import { AccountApiClient } from "../apiClients/accountApiClient";
+import { CatalogApiClient } from "../apiClients/catalogApiClient";
 import { applyAllureLabels } from "./allureLabels";
 import {
   AccountInfoPage,
@@ -42,6 +43,8 @@ interface PageObjects {
 interface Fixtures extends PageObjects {
   uniqueAccount: ActiveAccount;
   guestPage: Page;
+  accountApi: AccountApiClient;
+  catalogApi: CatalogApiClient;
 }
 
 /** Specs whose cases change the cart; the cart belongs to the account, so each case gets its own. */
@@ -216,6 +219,22 @@ export const test = base.extend<Fixtures & { allureLabels: void }>({
   ],
 
   /** A signed-out page, for a case that compares a guest with the signed-in visitor. */
+  /**
+   * The two API clients, built on the `request` fixture the same way a page
+   * object is built on `page`. A spec that needs one asks for it by name
+   * instead of taking `request` and constructing it: the signature then states
+   * what the case actually uses, and `request` stays out of specs that never
+   * touch it for themselves. Both are stateless wrappers, so there is nothing
+   * to tear down.
+   */
+  accountApi: async ({ request }, use) => {
+    await use(new AccountApiClient(request));
+  },
+
+  catalogApi: async ({ request }, use) => {
+    await use(new CatalogApiClient(request));
+  },
+
   guestPage: async ({ browser }, use) => {
     const context = await browser.newContext({
       storageState: { cookies: [], origins: [] },

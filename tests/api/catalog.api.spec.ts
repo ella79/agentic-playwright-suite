@@ -1,20 +1,15 @@
 // spec: specs/api-test-plans/catalog-api-test-plan.md
 import { expect, test } from "../../utils/fixtures/testFixtures";
-import {
-  CatalogApiClient,
-  type SearchProductBody,
-} from "../../utils/apiClients/catalogApiClient";
+import { type SearchProductBody } from "../../utils/apiClients/catalogApiClient";
 import { type ApiResponseBody } from "../../utils/apiClients/accountApiClient";
 import { sendJson, sendJsonResponse } from "../../utils/apiClients/sendJson";
 import { products, searchTerms } from "../../utils/testData";
 
 test.describe("Catalog API", () => {
   test("API-09: The products list returns every catalog product", async ({
-    request,
+    catalogApi,
   }) => {
-    const client = new CatalogApiClient(request);
-
-    const body = await client.getProductsList();
+    const body = await catalogApi.getProductsList();
 
     expect(body.responseCode).toBe(200);
     expect(body.products.length).toBeGreaterThan(0);
@@ -27,11 +22,9 @@ test.describe("Catalog API", () => {
   });
 
   test("API-10: The brands list returns every catalog brand", async ({
-    request,
+    catalogApi,
   }) => {
-    const client = new CatalogApiClient(request);
-
-    const body = await client.getBrandsList();
+    const body = await catalogApi.getBrandsList();
 
     expect(body.responseCode).toBe(200);
     const brandNames = body.brands.map((brand) => brand.brand);
@@ -50,11 +43,9 @@ test.describe("Catalog API", () => {
   });
 
   test("API-11: Searching returns only products matching the term", async ({
-    request,
+    catalogApi,
   }) => {
-    const client = new CatalogApiClient(request);
-
-    const body = await client.searchProduct(searchTerms.matching);
+    const body = await catalogApi.searchProduct(searchTerms.matching);
 
     expect(body.responseCode).toBe(200);
     // Asserted above; narrows the union so `products` type-checks below.

@@ -1,7 +1,6 @@
 // spec: specs/vr-test-plans/signup-vr-test-plan.md
 // seed: specs/seed.spec.ts
 import { expect, test } from "../../utils/fixtures/testFixtures";
-import { AccountApiClient } from "../../utils/apiClients/accountApiClient";
 import { buildAccount } from "../../utils/testData";
 
 // Starting a signup navigates to the login page's quick form, which the
@@ -10,7 +9,7 @@ import { buildAccount } from "../../utils/testData";
 test.use({ storageState: { cookies: [], origins: [] } });
 
 test.describe("Visual regression - Signup Page", () => {
-  test("VR-13: Signup quick form, default", async ({ page, loginPage }) => {
+  test("VR-13: Signup quick form, default", async ({ loginPage, page }) => {
     await loginPage.gotoLoginPage();
     await expect(loginPage.signupHeading).toBeVisible();
     await expect(loginPage.signupForm).toBeVisible();
@@ -26,9 +25,9 @@ test.describe("Visual regression - Signup Page", () => {
   });
 
   test("VR-14: Account Information form", async ({
-    page,
-    loginPage,
     accountInfoPage,
+    loginPage,
+    page,
   }) => {
     // A fixed, literal email rather than `buildAccount()`: this step never
     // submits, so nothing is created, and a per-run generated address would
@@ -61,9 +60,9 @@ test.describe("Visual regression - Signup Page", () => {
   });
 
   test("VR-15: Address Information form", async ({
-    page,
-    loginPage,
     accountInfoPage,
+    loginPage,
+    page,
   }) => {
     const account = buildAccount({ email: "signup.form.preview@example.com" });
     await loginPage.gotoLoginPage();
@@ -77,9 +76,9 @@ test.describe("Visual regression - Signup Page", () => {
   });
 
   test("VR-16: Signup quick form, error", async ({
-    page,
-    request,
+    accountApi,
     loginPage,
+    page,
   }) => {
     // Registered directly through the API with a fixed, literal email rather
     // than `uniqueAccount`: this case only proves what the rejected form
@@ -88,8 +87,7 @@ test.describe("Visual regression - Signup Page", () => {
     const account = buildAccount({
       email: "signup.form.duplicate@example.com",
     });
-    const client = new AccountApiClient(request);
-    await client.createAccount(account);
+    await accountApi.createAccount(account);
 
     await loginPage.gotoLoginPage();
     await loginPage.startSignup(account.name, account.email);
@@ -103,14 +101,14 @@ test.describe("Visual regression - Signup Page", () => {
       clip,
     });
 
-    await client.deleteAccount(account.email, account.password);
+    await accountApi.deleteAccount(account.email, account.password);
   });
 
   test("VR-17: Account Created confirmation", async ({
-    homePage,
-    loginPage,
     accountInfoPage,
     confirmationPage,
+    homePage,
+    loginPage,
   }) => {
     const account = buildAccount();
     await loginPage.gotoLoginPage();

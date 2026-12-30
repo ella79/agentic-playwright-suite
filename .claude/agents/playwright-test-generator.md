@@ -164,8 +164,10 @@ user sees, the client only for the part no user performs -- and the screenshot o
 still the assertion. A pure API case is the other thing: no page at all, the response is the
 assertion.
 
-Either way the client is instantiated where it is used, `new SomeApiClient(request)`, not taken as a
-fixture. The skill says why, next to the page object rule it appears to contradict.
+Either way the client comes from a fixture, `accountApi` or `catalogApi`, named in the signature like
+any page object. Never `new SomeApiClient(request)` in a spec. Take `request` itself only when the
+case calls it directly: a case proving an endpoint rejects a method the client does not expose needs
+the raw context, and nine of them do.
 
 And it is shared. The functional suite reaches for one in four of its files and the visual suite in
 one, so a signature you change breaks specs in suites your case never touched.
