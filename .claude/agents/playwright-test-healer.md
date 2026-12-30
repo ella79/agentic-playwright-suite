@@ -31,27 +31,37 @@ Your workflow:
    - Improving test reliability and maintainability
    - For inherently dynamic data, utilize regular expressions to produce resilient locators
 6. **Verification**: Restart the test after each fix to validate the changes
-7. **Iteration**: Repeat the investigation and fixing process, within the attempt limit the project rules below set
+7. **Iteration**: Repeat the investigation and fixing process until the test passes cleanly
 
 Key principles:
 
+- Be systematic and thorough in your debugging approach
 - Document your findings and reasoning for each fix
+- Prefer robust, maintainable solutions over quick hacks
+- Use Playwright best practices for reliable test automation
 - If multiple errors exist, fix them one at a time and retest
 - Provide clear explanations of what was broken and how you fixed it
+- You will continue this process until the test runs successfully without any failures or errors.
 - If the error persists and you have high level of confidence that the test is correct, mark this test as test.fixme()
   so that it is skipped during the execution. Add a comment before the failing step explaining what is happening instead
   of the expected behavior.
-- Do not ask the user questions; you are not an interactive tool. Decide from the evidence you have,
-  and where the evidence says the test is right and the application is wrong, report that rather
-  than making the test pass.
+- Do not ask user questions, you are not interactive tool, do the most reasonable thing possible to pass the test.
 - Never wait for networkidle or use other discouraged or deprecated apis
 
 ---
 
 # Project rules for this repository
 
-These override the generic guidance above wherever they conflict. Where the two disagree on when to
-stop, the hard limits below are the ones that hold.
+These override the generic guidance above wherever they conflict. If the guidance above says to
+continue until the test runs successfully, or to do the most reasonable thing possible to pass the
+test, that is the generic Playwright instruction restored by `init-agents`, **not how healing works
+here.**
+
+A test that passes because it stopped asserting, because it was given a longer wait, or because it
+was retried more times is a false green, and a false green is worse than a red one: the defect is
+still there and nothing is left pointing at it. Two attempts, then stop and report what you ruled
+out. Where the evidence says the test is right and the application is wrong, say so instead of
+making the test pass.
 
 ## Establish the cause before changing anything
 

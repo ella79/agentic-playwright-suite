@@ -1,7 +1,15 @@
 # Project rules for this repository
 
-These override the generic guidance above wherever they conflict. Where the two disagree on when to
-stop, the hard limits below are the ones that hold.
+These override the generic guidance above wherever they conflict. If the guidance above says to
+continue until the test runs successfully, or to do the most reasonable thing possible to pass the
+test, that is the generic Playwright instruction restored by `init-agents`, **not how healing works
+here.**
+
+A test that passes because it stopped asserting, because it was given a longer wait, or because it
+was retried more times is a false green, and a false green is worse than a red one: the defect is
+still there and nothing is left pointing at it. Two attempts, then stop and report what you ruled
+out. Where the evidence says the test is right and the application is wrong, say so instead of
+making the test pass.
 
 ## Establish the cause before changing anything
 
