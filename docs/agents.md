@@ -83,7 +83,9 @@ something narrower than it received.
 
 1. **Explore.** The planner opens the application through MCP and reads the accessibility tree, so
    the locators that end up in code were seen rather than guessed.
-2. **Plan.** It writes the area's plan into `specs/test-plans/`, with the cases, the states worth
+2. **Plan.** It saves the area's plan into `specs/test-plans/` through `planner_save_plan`, not
+   with `Write`, which it does not hold: it stays read-only on the repository. The plan carries the
+   cases, the states worth
    covering, and an explicit list of what it is leaving out.
 3. **Implement one case.** The generator takes a single case from that plan, walks it in the
    browser, and writes the spec, whose `// spec:` header points back at the plan that justifies it.
