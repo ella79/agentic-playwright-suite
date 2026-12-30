@@ -108,6 +108,46 @@ function extract() {
  * only that block does not notice. Each such field is kept beside the rules, in
  * `<agent>.frontmatter.md`, and re-applied here so restore and check both see it.
  */
+// init-agents writes `model: sonnet` into all three. Claude Code reads a definition's own `model`
+// field above the conversation's model, so that one line pins every agent to Sonnet whatever model
+// the session runs on. This repository names no model and lets each agent inherit the session's, so
+// the key is removed rather than replaced: ensureFrontmatter can only set a key, never drop one.
+const FORBIDDEN_KEYS = ["model"];
+
+function removeFrontmatterKey(text, key) {
+  const lines = text.split("\n");
+  if (lines[0].trim() !== "---") return text;
+  const closingAt = lines.findIndex(
+    (line, i) => i > 0 && line.trim() === "---",
+  );
+  if (closingAt === -1) return text;
+
+  const at = lines.findIndex(
+    (line, i) => i < closingAt && line.startsWith(`${key}:`),
+  );
+  if (at === -1) return text;
+
+  // Consume to the next root key, as ensureFrontmatter does, so a key written as a block takes its
+  // indented values with it instead of orphaning them at the root.
+  let end = at + 1;
+  while (end < closingAt && !/^\S+:/.test(lines[end])) end += 1;
+  lines.splice(at, end - at);
+  return lines.join("\n");
+}
+
+// The frontmatter file holds more than one key, so each top-level block is applied on its own:
+// ensureFrontmatter derives the key from the block's first line and would otherwise read the whole
+// file as a single key named after whichever happened to be written first.
+function topLevelBlocks(text) {
+  const blocks = [];
+  for (const line of text.split("\n")) {
+    if (/^\S+:/.test(line)) blocks.push([line]);
+    else if (blocks.length > 0 && line.trim() !== "")
+      blocks[blocks.length - 1].push(line);
+  }
+  return blocks.map((block) => block.join("\n"));
+}
+
 function ensureFrontmatter(text, block) {
   const wanted = block.trim().split("\n");
   const key = `${wanted[0].split(":")[0]}:`;
@@ -147,9 +187,12 @@ function reconcile(name) {
   const rules = readFileSync(rulesPath(name), "utf8");
   let wanted = compose(split(current).generated, rules);
 
+  for (const key of FORBIDDEN_KEYS) wanted = removeFrontmatterKey(wanted, key);
+
   const extra = frontmatterPath(name);
   if (existsSync(extra))
-    wanted = ensureFrontmatter(wanted, readFileSync(extra, "utf8"));
+    for (const block of topLevelBlocks(readFileSync(extra, "utf8")))
+      wanted = ensureFrontmatter(wanted, block);
 
   return { current, wanted };
 }
