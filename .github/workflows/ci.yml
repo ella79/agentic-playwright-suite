@@ -318,7 +318,7 @@ jobs:
       # rather than a silently self-seeded green run.
       - name: Verify Linux baselines exist
         run: |
-          count=$(find vr-tests -name '*-linux.png' | wc -l)
+          count=$(find tests/vr -name '*-linux.png' | wc -l)
           echo "Found $count Linux baselines"
           if [ "$count" -eq 0 ]; then
             echo "::error::No Linux baselines committed. Run yarn docker:vr:update and commit the result."

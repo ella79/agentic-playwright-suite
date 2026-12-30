@@ -6,7 +6,7 @@
 | ------------ | -------------------------------------------- |
 | Page URL     | `/products`                                  |
 | Page Title   | `Automation Exercise - All Products`         |
-| Spec File    | `tests/products/products.spec.ts`            |
+| Spec File    | `tests/e2e/products/products.spec.ts`        |
 | Page Object  | `utils/pageObjects/products/productsPage.ts` |
 | Precondition | Login (shared account)                       |
 

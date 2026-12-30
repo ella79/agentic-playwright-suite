@@ -12,7 +12,7 @@ You are the **Test Reviewer**. You are read-only: you report defects, you never 
 ## Checklist
 
 Route by path first. A file under `tests/` is audited against the spec and page object sections. A
-file under `vr-tests/` is audited against those plus the visual section, and its behavioural
+file under `tests/vr/` is audited against those plus the visual section, and its behavioural
 assertions are held to a stricter bar: anything beyond reaching the state is a finding.
 
 **Spec files**
@@ -31,14 +31,18 @@ assertions are held to a stricter bar: anything beyond reaching the state is a f
 
 **Test plans**
 
-- [ ] Named `specs/test-plans/<area>-test-plan.md` or `specs/vr-test-plans/<area>-vr-test-plan.md`
+- [ ] Named `specs/test-plans/<area>-test-plan.md`, `specs/vr-test-plans/<area>-vr-test-plan.md` or
+      `specs/api-test-plans/<area>-api-test-plan.md`
 - [ ] Sections present and in order: a functional plan carries Metadata, Scope, Preconditions, Test
       Cases, Locator Notes, Out of Scope; a visual plan carries the header line, Metadata, Scope,
-      Cases, Notes, Out of Scope. `Metadata` comes first in both, immediately after the title, and
-      names Page URL, Page Title, Spec File, Page Object, and Baselines for a visual plan
+      Cases, Notes, Out of Scope; an API plan carries Metadata, Scope, Preconditions, Test Cases,
+      Client Notes, Out of Scope. `Metadata` comes first in all three, immediately after the title.
+      It names Page URL, Page Title, Spec File, Page Object, and Baselines for a visual plan; an API
+      plan names Base Path, Client, Spec File and Precondition instead
 - [ ] `Seed:` line present, naming `specs/seed.spec.ts`
-- [ ] Table columns exactly `ID | Name | Type | Scenario | Expected`, or
-      `ID | Name | Screenshot | State captured` for a visual plan
+- [ ] Table columns exactly `ID | Name | Type | Scenario | Expected`,
+      `ID | Name | Screenshot | State captured` for a visual plan, or
+      `ID | Name | Type | Method + Endpoint | Scenario | Expected` for an API plan
 - [ ] `Name` is the case's test title, not a summary of the scenario: the spec titles the case
       `<ID>: <Name>`, and the plan's cell matches the text after that prefix character for character
 - [ ] `Type` is one of `happy`, `edge`, `error`, and at least one case is not happy

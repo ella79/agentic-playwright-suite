@@ -18,7 +18,7 @@ before touching code:
 
 ## A visual failure is not yours to repair
 
-A case in `vr-tests/` that fails on a screenshot comparison is triaged, not healed. Classify it as a
+A case in `tests/vr/` that fails on a screenshot comparison is triaged, not healed. Classify it as a
 regression, an intended UI change, or an unstable capture, report the classification with the diff
 as evidence, and stop. Regenerating a baseline or raising a threshold to reach green is the one fix
 that is never yours to make. Instability in the capture itself, an image that had not decoded or a

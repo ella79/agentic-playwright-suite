@@ -3,8 +3,6 @@ name: playwright-pageobject-testing
 description: Coding standard for tests and page objects in this repository, locator priority, page object structure, fixtures, assertions, and the anti-patterns that get a change rejected. Use before writing or reviewing any test code.
 paths:
   - tests/**
-  - vr-tests/**
-  - api-tests/**
   - utils/**
   - specs/test-plans/**
   - specs/api-test-plans/**
@@ -109,20 +107,20 @@ Rules:
 One stem names every artefact a feature owns. Each suite owns its plan and its spec; everything
 under `utils/` is shared by both.
 
-| Artefact         | Owner            | Path                                           | Shape                                                                                     |
-| ---------------- | ---------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Functional plan  | Functional suite | `specs/test-plans/<area>-test-plan.md`         | [references/test-plan-template.md](references/test-plan-template.md)                      |
-| Functional spec  | Functional suite | `tests/<area>/<name>.spec.ts`                  | Below, under Spec Structure                                                               |
-| Visual plan      | Visual suite     | `specs/vr-test-plans/<area>-vr-test-plan.md`   | The visual skill                                                                          |
-| Visual spec      | Visual suite     | `vr-tests/<area>.vr.spec.ts`                   | The visual skill                                                                          |
-| Baselines        | Visual suite     | Next to the visual spec                        | Chromium on Linux                                                                         |
-| API plan         | API suite        | `specs/api-test-plans/<area>-api-test-plan.md` | Same shape as a functional plan, `Method + Endpoint` in place of `Page URL`/`Page Object` |
-| API spec         | API suite        | `api-tests/<area>.api.spec.ts`                 | No `page`, no `setup` dependency — the `request` fixture only                             |
-| API client       | API suite        | `utils/apiClients/<area>ApiClient.ts`          | One class per resource area, wraps `request`, mirrors a page object's shape               |
-| Page object      | **Both**         | `utils/pageObjects/<area>/<name>Page.ts`       | Above, under Page Object Structure                                                        |
-| Component object | **Both**         | `utils/pageObjects/shared/<name>Modal.ts`      | Root-scoped, `BaseComponentPage`                                                          |
-| Fixture          | **Both**         | `utils/fixtures/testFixtures.ts`               | One per page object                                                                       |
-| Status           | Both             | `specs/STATUS.md`                              | Counts, findings, open decisions                                                          |
+| Artefact         | Owner            | Path                                           | Shape                                                                       |
+| ---------------- | ---------------- | ---------------------------------------------- | --------------------------------------------------------------------------- |
+| Functional plan  | Functional suite | `specs/test-plans/<area>-test-plan.md`         | [references/test-plan-template.md](references/test-plan-template.md)        |
+| Functional spec  | Functional suite | `tests/e2e/<area>/<name>.spec.ts`              | Below, under Spec Structure                                                 |
+| Visual plan      | Visual suite     | `specs/vr-test-plans/<area>-vr-test-plan.md`   | The visual skill                                                            |
+| Visual spec      | Visual suite     | `tests/vr/<area>.vr.spec.ts`                   | The visual skill                                                            |
+| Baselines        | Visual suite     | Next to the visual spec                        | Chromium on Linux                                                           |
+| API plan         | API suite        | `specs/api-test-plans/<area>-api-test-plan.md` | [references/api-plan-template.md](references/api-plan-template.md)          |
+| API spec         | API suite        | `tests/api/<area>.api.spec.ts`                 | No `page`, no `setup` dependency — the `request` fixture only               |
+| API client       | API suite        | `utils/apiClients/<area>ApiClient.ts`          | One class per resource area, wraps `request`, mirrors a page object's shape |
+| Page object      | **Both**         | `utils/pageObjects/<area>/<name>Page.ts`       | Above, under Page Object Structure                                          |
+| Component object | **Both**         | `utils/pageObjects/shared/<name>Modal.ts`      | Root-scoped, `BaseComponentPage`                                            |
+| Fixture          | **Both**         | `utils/fixtures/testFixtures.ts`               | One per page object                                                         |
+| Status           | Both             | `specs/STATUS.md`                              | Counts, findings, open decisions                                            |
 
 The file is camelCase, the class PascalCase with the same stem: `cartPage.ts` exports `CartPage`. A
 modal one area uses may live in that area's folder; `shared/` is for the ones two areas reach.

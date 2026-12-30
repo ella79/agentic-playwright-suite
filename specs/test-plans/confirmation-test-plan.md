@@ -6,7 +6,7 @@
 | ------------ | ----------------------------------------------------- |
 | Page URL     | `/payment_done/<id>`                                  |
 | Page Title   | `Automation Exercise - Order Placed`                  |
-| Spec File    | `tests/confirmation/confirmation.spec.ts`             |
+| Spec File    | `tests/e2e/confirmation/confirmation.spec.ts`         |
 | Page Object  | `utils/pageObjects/checkout/orderConfirmationPage.ts` |
 | Precondition | Login (own account, decision #7)                      |
 

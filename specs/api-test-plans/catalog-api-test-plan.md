@@ -6,7 +6,7 @@
 | ------------ | -------------------------------------- |
 | Base Path    | `/api`                                 |
 | Client       | `utils/apiClients/catalogApiClient.ts` |
-| Spec File    | `api-tests/catalog.api.spec.ts`        |
+| Spec File    | `tests/api/catalog.api.spec.ts`        |
 | Precondition | None — pure API, no browser session    |
 
 ## Scope

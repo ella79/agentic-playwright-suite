@@ -52,7 +52,7 @@ hidden.
    class, like any other.
 10. **Keep VR cases about appearance.** Behavioural assertions belong in `tests/`. A VR case with
     five assertions is a functional test wearing a costume.
-11. **One VR spec per feature in `vr-tests/`, one plan per feature in `specs/vr-test-plans/`**, both
+11. **One VR spec per feature in `tests/vr/`, one plan per feature in `specs/vr-test-plans/`**, both
     on the same stem as the functional pair.
 12. **The functional pass comes first.** A feature's visual coverage is written against the page
     object its functional cases already built and proved.
@@ -60,7 +60,7 @@ hidden.
 ## Repository Validation Commands
 
 - One spec, before the suite:
-  - `yarn test:vr vr-tests/<feature>.vr.spec.ts`
+  - `yarn test:vr tests/vr/<feature>.vr.spec.ts`
 - Full visual suite:
   - `yarn test:vr`
 - Headed, for watching what the case does:

@@ -6,7 +6,7 @@
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Page URL     | `/login`, `/signup`                                                                                                                                                                  |
 | Page Title   | `Automation Exercise - Signup / Login`, `Automation Exercise - Signup`                                                                                                               |
-| Spec File    | `tests/signup/signup.spec.ts`                                                                                                                                                        |
+| Spec File    | `tests/e2e/signup/signup.spec.ts`                                                                                                                                                    |
 | Page Object  | `utils/pageObjects/authentication/loginPage.ts`, `accountInfoPage.ts`, `confirmationPage.ts`                                                                                         |
 | Precondition | Guest, for the whole file: creating an account starts from `/login`'s quick form, which the shared logged-in session every other functional spec depends on would redirect away from |
 

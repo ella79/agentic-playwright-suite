@@ -2,7 +2,7 @@
 name: playwright-visual-regression
 description: Create and maintain visual regression tests, what to screenshot, how to stabilize state first, threshold selection, masking third-party noise, and baseline management. Use when adding VR coverage or diagnosing a flaky screenshot.
 paths:
-  - vr-tests/**
+  - tests/vr/**
   - specs/vr-test-plans/**
 ---
 
@@ -17,8 +17,8 @@ cries wolf gets ignored, which is worse than having none.
 
 | Path                                    | Purpose                                               |
 | --------------------------------------- | ----------------------------------------------------- |
-| `vr-tests/`                             | VR spec files, one per feature area                   |
-| `vr-tests/<name>.vr.spec.ts-snapshots/` | Baseline PNGs, created by Playwright next to the spec |
+| `tests/vr/`                             | VR spec files, one per feature area                   |
+| `tests/vr/<name>.vr.spec.ts-snapshots/` | Baseline PNGs, created by Playwright next to the spec |
 | `specs/vr-test-plans/`                  | VR test plans                                         |
 
 | Item       | Pattern              | Example                     |
@@ -54,7 +54,7 @@ and do persist, which is the opposite of what most people assume.
 | `animations`                | `disabled`, also global                           |
 | Viewport                    | 1920x1080                                         |
 | Project                     | `visual-regression`, Chromium only                |
-| Baselines                   | `vr-tests/<area>.vr.spec.ts-snapshots/`, Linux    |
+| Baselines                   | `tests/vr/<area>.vr.spec.ts-snapshots/`, Linux    |
 
 ## Spec Structure
 

@@ -134,7 +134,7 @@ export default defineConfig({
     },
     {
       name: "e2e-chromium",
-      testDir: "./tests",
+      testDir: "./tests/e2e",
       dependencies: ["setup"],
       use: {
         ...devices["Desktop Chrome"],
@@ -148,7 +148,7 @@ export default defineConfig({
     // a second engine would double the baselines a human has to review.
     {
       name: "e2e-webkit",
-      testDir: "./tests",
+      testDir: "./tests/e2e",
       dependencies: ["setup"],
       use: {
         ...devices["Desktop Safari"],
@@ -173,7 +173,7 @@ export default defineConfig({
     },
     {
       name: "visual-regression",
-      testDir: "./vr-tests",
+      testDir: "./tests/vr",
       dependencies: ["setup"],
       use: {
         ...devices["Desktop Chrome"],
@@ -186,7 +186,7 @@ export default defineConfig({
     // throwaway account where one is needed.
     {
       name: "api",
-      testDir: "./api-tests",
+      testDir: "./tests/api",
     },
   ],
 });

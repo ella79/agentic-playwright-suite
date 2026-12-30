@@ -6,7 +6,7 @@
 | ------------ | ---------------------------------------------------------------------------------------- |
 | Page URL     | `/`                                                                                      |
 | Page Title   | `Automation Exercise`                                                                    |
-| Spec File    | `tests/home/home.spec.ts`                                                                |
+| Spec File    | `tests/e2e/home/home.spec.ts`                                                            |
 | Page Object  | `utils/pageObjects/home/homePage.ts`                                                     |
 | Precondition | Login (shared account), except TC-02, which compares the Guest and Login states directly |
 

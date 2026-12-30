@@ -6,7 +6,7 @@
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Page URL     | `/login`                                                                                                                                                                                                  |
 | Page Title   | `Automation Exercise - Signup / Login`                                                                                                                                                                    |
-| Spec File    | `tests/login/login.spec.ts`                                                                                                                                                                               |
+| Spec File    | `tests/e2e/login/login.spec.ts`                                                                                                                                                                           |
 | Page Object  | `utils/pageObjects/authentication/loginPage.ts`                                                                                                                                                           |
 | Precondition | Guest, for the whole file: every case here proves something about the guest/signed-in boundary itself, which the shared logged-in session every other functional spec depends on would redirect away from |
 

@@ -61,7 +61,7 @@ visual tests. This suite has 33.
 **Consequences:** Same guarantees, less code, no wrapper to maintain. Revisit if the visual suite
 grows an order of magnitude.
 
-**Verified:** 33 direct calls to `toHaveScreenshot()` across `vr-tests/`, thresholds set once in
+**Verified:** 33 direct calls to `toHaveScreenshot()` across `tests/vr/`, thresholds set once in
 `playwright.config.ts`, no wrapper function in `utils/pageObjects/` or `utils/fixtures/`; checked
 2026-09-21.
 

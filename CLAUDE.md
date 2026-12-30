@@ -34,9 +34,9 @@ Base URL defaults to `https://automationexercise.com`. Override with `E2E_BASE_U
 ## Project Structure
 
 ```
-tests/               Functional E2E spec files (*.spec.ts), one directory per feature area
-api-tests/           API spec files (*.api.spec.ts), one per resource area, no browser
-vr-tests/            Visual regression spec files (*.vr.spec.ts) + baseline snapshots
+tests/e2e/           Functional E2E spec files (*.spec.ts), one directory per feature area
+tests/api/           API spec files (*.api.spec.ts), one per resource area, no browser
+tests/vr/            Visual regression spec files (*.vr.spec.ts) + baseline snapshots
 specs/               Test plans (Markdown) + STATUS.md + seed.spec.ts
 utils/
   pageObjects/        Page object classes, BaseAppPage (pages) / BaseComponentPage (modals)

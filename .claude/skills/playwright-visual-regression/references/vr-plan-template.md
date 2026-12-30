@@ -13,9 +13,9 @@ Shared conventions: [`README.md`](README.md). Seed: `specs/seed.spec.ts`.
 | ----------- | -------------------------------------------- |
 | Page URL    | `/<route>`                                   |
 | Page Title  | The page's real `<title>`, read from the app |
-| Spec File   | `vr-tests/<area>.vr.spec.ts`                 |
+| Spec File   | `tests/vr/<area>.vr.spec.ts`                 |
 | Page Object | `utils/pageObjects/<area>/<name>Page.ts`     |
-| Baselines   | `vr-tests/<area>.vr.spec.ts-snapshots/`      |
+| Baselines   | `tests/vr/<area>.vr.spec.ts-snapshots/`      |
 
 ## Scope
 

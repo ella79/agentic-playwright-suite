@@ -38,7 +38,7 @@ application behavior.
 
   Following file is generated:
 
-  ```ts file=tests/cart/cart.spec.ts
+  ```ts file=tests/e2e/cart/cart.spec.ts
   // spec: specs/test-plans/cart-test-plan.md
   // seed: specs/seed.spec.ts
   import { expect, test } from "../../utils/fixtures/testFixtures";
@@ -81,7 +81,7 @@ The caller supplies the case in this shape:
 ```
 <test-suite>  Verbatim name of the test spec group, without the ordinal, like "Cart Page"
 <test-name>   Name of the test case without the ordinal, like "A product added ... appears in the cart"
-<test-file>   File to save the test into, like tests/cart/cart.spec.ts
+<test-file>   File to save the test into, like tests/e2e/cart/cart.spec.ts
 <seed-file>   Seed file path from the test plan
 <body>        Test case content including steps and expectations
 ```
@@ -116,10 +116,10 @@ you need when you need it.
 
 ## Two kinds of case
 
-**Functional**, in `tests/<area>/`: the behaviour is the assertion. Web-first matchers, `test.step`
+**Functional**, in `tests/e2e/<area>/`: the behaviour is the assertion. Web-first matchers, `test.step`
 only for distinct phases, the case reaches its state through page object methods.
 
-**Visual**, in `vr-tests/<area>.vr.spec.ts`: the screenshot is the assertion. The minimum
+**Visual**, in `tests/vr/<area>.vr.spec.ts`: the screenshot is the assertion. The minimum
 interaction needed to reach the state, then exactly one `toHaveScreenshot` whose name matches the
 plan. No behavioural assertions beyond reaching the state, and **never generate or commit a
 baseline**: that is a separate, human-reviewed step. The visual skill holds the thresholds and the
@@ -128,8 +128,8 @@ masking rules.
 ## Before you write the file
 
 Check that it does not already exist in another shape. One spec file per area per suite: a case for
-an area that already has `tests/<area>/<name>.spec.ts` is added to that file, never to a second one.
-The same holds for `vr-tests/<area>.vr.spec.ts`. If the case title or ID already appears in the
+an area that already has `tests/e2e/<area>/<name>.spec.ts` is added to that file, never to a second one.
+The same holds for `tests/vr/<area>.vr.spec.ts`. If the case title or ID already appears in the
 suite, stop and report it instead of writing a near-copy. The duplication table in the page object
 skill is the reference.
 

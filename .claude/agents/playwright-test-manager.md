@@ -34,10 +34,10 @@ next is even needed.
 | ----------- | -------------------------------------------- | ------------------------------------------------------------------------ |
 | Test plan   | `specs/test-plans/<area>-test-plan.md`       | Extend its table; never open a second file                               |
 | Visual plan | `specs/vr-test-plans/<area>-vr-test-plan.md` | Same                                                                     |
-| Spec        | `tests/<area>/`                              | Add the case to it; one spec per area per suite                          |
-| Visual spec | `vr-tests/<area>.vr.spec.ts`                 | Same                                                                     |
+| Spec        | `tests/e2e/<area>/`                          | Add the case to it; one spec per area per suite                          |
+| Visual spec | `tests/vr/<area>.vr.spec.ts`                 | Same                                                                     |
 | Page object | `utils/pageObjects/<area>/`                  | Extend the class; add the locator or the method                          |
-| Baseline    | `vr-tests/<area>.vr.spec.ts-snapshots/`      | The screenshot name is taken: reuse the case or choose a different state |
+| Baseline    | `tests/vr/<area>.vr.spec.ts-snapshots/`      | The screenshot name is taken: reuse the case or choose a different state |
 
 Three outcomes, and only three. Nothing exists, so it is created. It exists and is still right, so
 the request is answered with its ID and nothing is written. It exists and is wrong or obsolete, so
@@ -144,8 +144,8 @@ own.
 page, `contact` is a page, the review form is an area of the product detail page.
 
 **One name, everywhere.** A feature is a single stem repeated across every artefact it owns, so
-`dialog` gives `dialog-test-plan.md`, `tests/dialog/`, `dialog-vr-test-plan.md`,
-`vr-tests/dialog.vr.spec.ts` and `utils/pageObjects/dialog/`. Both suites exist for it; a feature
+`dialog` gives `dialog-test-plan.md`, `tests/e2e/dialog/`, `dialog-vr-test-plan.md`,
+`tests/vr/dialog.vr.spec.ts` and `utils/pageObjects/dialog/`. Both suites exist for it; a feature
 with no visual counterpart is a feature whose visual pass was never run, not a feature that does not
 need one.
 
@@ -154,11 +154,11 @@ has endpoints of its own:
 
 ```
 specs/test-plans/<feature>-test-plan.md        every functional case for it
-tests/<feature>/<name>.spec.ts                  every functional case, implemented
+tests/e2e/<feature>/<name>.spec.ts                  every functional case, implemented
 specs/vr-test-plans/<feature>-vr-test-plan.md   every capture for it
-vr-tests/<feature>.vr.spec.ts                   every capture, implemented
+tests/vr/<feature>.vr.spec.ts                   every capture, implemented
 specs/api-test-plans/<area>-api-test-plan.md    every API case for it, where it has endpoints
-api-tests/<area>.api.spec.ts                    every API case, implemented
+tests/api/<area>.api.spec.ts                    every API case, implemented
 ```
 
 A feature with six things worth testing has six cases inside those files, not six files. Two

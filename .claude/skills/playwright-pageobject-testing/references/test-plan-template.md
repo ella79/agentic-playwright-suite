@@ -12,7 +12,7 @@ the suite is read as a set, and one plan in a different form makes the set unrea
 | ----------- | -------------------------------------------- |
 | Page URL    | `/<route>`                                   |
 | Page Title  | The page's real `<title>`, read from the app |
-| Spec File   | `tests/<area>/<area>.spec.ts`                |
+| Spec File   | `tests/e2e/<area>/<area>.spec.ts`            |
 | Page Object | `utils/pageObjects/<area>/<name>Page.ts`     |
 
 ## Scope

@@ -6,7 +6,7 @@
 | ------------ | ------------------------------------------- |
 | Page URL     | `/payment`                                  |
 | Page Title   | `Automation Exercise - Payment`             |
-| Spec File    | `tests/payment/payment.spec.ts`             |
+| Spec File    | `tests/e2e/payment/payment.spec.ts`         |
 | Page Object  | `utils/pageObjects/checkout/paymentPage.ts` |
 | Precondition | Login (own account, decision #7)            |
 

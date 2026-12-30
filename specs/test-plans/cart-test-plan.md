@@ -6,7 +6,7 @@
 | ------------ | --------------------------------------------------------------------------------------------------------------- |
 | Page URL     | `/view_cart`                                                                                                    |
 | Page Title   | `Automation Exercise - Checkout`                                                                                |
-| Spec File    | `tests/cart/cart.spec.ts`                                                                                       |
+| Spec File    | `tests/e2e/cart/cart.spec.ts`                                                                                   |
 | Page Object  | `utils/pageObjects/cart/cartPage.ts`                                                                            |
 | Precondition | Login (own account per case, decision #7), except TC-19's guest half, which resets to Guest for that comparison |
 

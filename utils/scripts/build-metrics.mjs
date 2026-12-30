@@ -378,7 +378,7 @@ const SNAPSHOT_SUFFIX = ".vr.spec.ts-snapshots";
 async function collectBaselines() {
   let entries = [];
   try {
-    entries = await readdir("vr-tests", { withFileTypes: true });
+    entries = await readdir("tests/vr", { withFileTypes: true });
   } catch {
     return [];
   }
@@ -386,7 +386,7 @@ async function collectBaselines() {
   const areas = [];
   for (const entry of entries) {
     if (!entry.isDirectory() || !entry.name.endsWith(SNAPSHOT_SUFFIX)) continue;
-    const directory = `vr-tests/${entry.name}`;
+    const directory = `tests/vr/${entry.name}`;
     let shots = [];
     try {
       shots = (await readdir(directory)).filter((file) =>

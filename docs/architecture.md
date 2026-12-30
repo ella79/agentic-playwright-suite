@@ -118,7 +118,7 @@ the API, signs into it through the login form, and deletes it through the API af
 the deletion. The specs are unchanged: `cartPage.clearCart()` still runs first and now finds the cart
 empty. Every other case stays on the shared account, and none of them reads the cart.
 
-**API tests use their own throwaway accounts, never the shared one.** `api-tests/` calls the public
+**API tests use their own throwaway accounts, never the shared one.** `tests/api/` calls the public
 API directly through Playwright's `request` fixture, wrapped by a small client per resource area in
 `utils/apiClients/`. Nothing there depends on `setup` or on a browser at all.
 
@@ -175,11 +175,11 @@ tests/                                 Functional specs, <feature>/<feature>.spe
 ├── payment/                           TC-21 · Login
 └── confirmation/                      TC-22 · Login
 
-api-tests/                             API specs, <area>.api.spec.ts — no browser, no shared account
+tests/api/                             API specs, <area>.api.spec.ts — no browser, no shared account
 ├── account.api.spec.ts                API-01 to API-08, API-16 to API-19
 └── catalog.api.spec.ts                API-09 to API-15
 
-vr-tests/                              Visual specs and their committed baselines
+tests/vr/                              Visual specs and their committed baselines
 ├── home.vr.spec.ts                    VR-01 to VR-10 · Login
 ├── login.vr.spec.ts                   VR-11 to VR-12 · Guest, whole file
 ├── signup.vr.spec.ts                  VR-13 to VR-17 · Guest, whole file

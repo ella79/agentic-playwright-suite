@@ -8,9 +8,9 @@ Shared conventions: [`README.md`](README.md). Seed: `specs/seed.spec.ts`.
 | ----------- | -------------------------------------------------------------------------------------------- |
 | Page URL    | `/login`, `/signup`                                                                          |
 | Page Title  | `Automation Exercise - Signup / Login`, `Automation Exercise - Signup`                       |
-| Spec File   | `vr-tests/signup.vr.spec.ts`                                                                 |
+| Spec File   | `tests/vr/signup.vr.spec.ts`                                                                 |
 | Page Object | `utils/pageObjects/authentication/loginPage.ts`, `accountInfoPage.ts`, `confirmationPage.ts` |
-| Baselines   | `vr-tests/signup.vr.spec.ts-snapshots/`                                                      |
+| Baselines   | `tests/vr/signup.vr.spec.ts-snapshots/`                                                      |
 
 ## Scope
 

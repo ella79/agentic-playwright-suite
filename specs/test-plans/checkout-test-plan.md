@@ -6,7 +6,7 @@
 | ------------ | -------------------------------------------- |
 | Page URL     | `/checkout`                                  |
 | Page Title   | `Automation Exercise - Checkout`             |
-| Spec File    | `tests/checkout/checkout.spec.ts`            |
+| Spec File    | `tests/e2e/checkout/checkout.spec.ts`        |
 | Page Object  | `utils/pageObjects/checkout/checkoutPage.ts` |
 | Precondition | Login (own account, decision #7)             |
 
