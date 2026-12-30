@@ -1,6 +1,6 @@
 ---
 name: playwright-pageobject-testing
-description: Coding standard for tests and page objects in this repository, locator priority, page object structure, fixtures, assertions, and the anti-patterns that get a change rejected. Use before writing or reviewing any test code.
+description: Coding standard for tests, page objects and API clients in this repository: locator priority, page object structure, fixtures, assertions, the API spec and client shape, and the anti-patterns that get a change rejected. Use before writing or reviewing any functional, visual or API test code, and when deciding what an area still needs.
 paths:
   - tests/**
   - utils/**

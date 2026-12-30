@@ -161,6 +161,11 @@ specs/api-test-plans/<area>-api-test-plan.md    every API case for it, where it 
 tests/api/<area>.api.spec.ts                    every API case, implemented
 ```
 
+Which endpoints exist at all is not a judgement call: the application publishes them at `/api_list`,
+and the API plans already cite that list as their authority. An endpoint published there with no
+client in `utils/apiClients/` and no case in `specs/api-test-plans/` is missing coverage, whatever
+the counts say.
+
 A feature with six things worth testing has six cases inside those files, not six files. Two
 features never share a cycle, and one feature is never split across two. The page objects it touches
 are shared with the rest of the suite and are not part of this set.
