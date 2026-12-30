@@ -16,15 +16,16 @@ Requirements:
 - Reuse existing page objects before writing new ones. Any new class extends `BaseAppPage` or
   `BaseComponentPage` and is exported from `utils/pageObjects/index.ts`.
 
-When it returns, run `yarn typecheck && yarn lint` yourself, then the single case, and report whether
-it passed on the first attempt. A case that only passed on a retry is reported as flaky, not as done.
-This run is yours, not the generator's: it holds no shell and no `test_run`, and Playwright's own
-division gives it the files and the healer the execution. The run belongs here because a generated
-case should be known to fail before a repair agent is called for it, and because the generator proved
-the steps live, one by one, without ever running the file as a file.
+When it returns, run `yarn typecheck && yarn lint` yourself: the generator holds no shell, and neither
+does any of Playwright's three agents.
 
-Only a case that fails this run goes to the **playwright-test-healer** agent, with the failure, not
-with a request to make it pass.
+Then give the case to the **playwright-test-healer** agent for the run. It is the only agent that runs
+tests, which is Playwright's own division -- the generator writes the files, the healer executes them
+-- and its documentation says in as many words that generated tests "may include initial errors that
+can be healed automatically by the healer agent". The generator proved each step live, one at a time,
+but never ran the file as a file, so this is the first time the case runs as one. Ask for the whole
+suite, not the case alone: a new page object or fixture is shared from the moment it exists. A case
+that only passed on a retry is reported as flaky, not as done.
 
 Then hand the result to the **playwright-test-manager** agent, so the case reaches
 `specs/STATUS.md`. Its row gains one in `Test Cases` and one in `Implemented`, in that suite's table

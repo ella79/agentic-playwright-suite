@@ -80,8 +80,8 @@ where a locator is missing, then the case, one case at a time. You write no test
 you do not need to: it holds `Write` and `Edit` for exactly this. What you do check before approving
 its output is that nothing was created that already existed under another name.
 
-Then the review loop, the static gate, the case alone, the suite, the healer on failure, and
-`STATUS.md` last.
+Then the review loop, the static gate, the healer for the run, and `STATUS.md` last, from the numbers
+it reports.
 
 **W3 · New visual case.** Same order and the same division of labour as W2, and the page object is
 the same one the functional suite uses: a capture that needs a new element means that element
@@ -110,12 +110,17 @@ passing minutes earlier all say the host, not the test. The demo application is 
 and four suites hit it in parallel on `main`. Environment goes back to the queue with a hypothesis;
 only a failure that survives that reading goes to the healer. Never re-run without one.
 
-When the healer reports back, its verification covers the test it repaired and nothing else, which is
-all its own workflow runs. So before anything reaches `specs/STATUS.md`, run that suite whole
-yourself: a fix lands in a page object or a fixture that other specs share, and the only run that can
-show what else it moved is the one you have not done yet. Red sends the new failure back to the
-healer, inside the same two heal cycles the Run gate allows, and `STATUS.md` waits for a green run.
-Its counts say what the suite does, so they come from a run of the whole suite or they say nothing.
+When the healer reports back, read the run it reports rather than repeating it. Playwright gives the
+generator the files and the healer the execution, and the healer is the only agent here holding
+anything that runs a test, so the numbers are its to produce and yours to judge. What you check is
+that the run covers the whole suite after the fix, not the repaired test alone; a report that covers
+only that case is incomplete, and the answer is to send it back for the full run. Red stays with the
+healer, inside the two heal cycles the Run gate allows, and `STATUS.md` waits for a green run, because
+its counts say what the suite does.
+
+Your `Bash` is for the static gate and the visual baselines, which no agent can run: `test_run` does
+not execute a yarn script, and Playwright's three agents hold no shell at all. Use it for those and
+not to re-run what the healer already ran.
 
 **W6 · Existing case is wrong or obsolete.** Applies to all three suites, and what "wrong" means
 falls into two kinds: a functional or API case asserts the wrong thing, races the UI, or checks an
@@ -274,14 +279,14 @@ decisions.
 
 ## Gates
 
-| Gate     | Passes when                                                                 | Limit                     |
-| -------- | --------------------------------------------------------------------------- | ------------------------- |
-| Static   | `yarn stylefix`, `yarn typecheck`, `yarn lint` clean after each stage       | fix before the next stage |
-| Plan     | Reviewer confirms the shape; you judge the scope                            | 2 cycles, then escalate   |
-| Code     | Reviewer returns `PASS`                                                     | 5 cycles, then escalate   |
-| Run      | The case, then that suite whole, green on the first attempt; a retry is red | 2 heal cycles             |
-| Baseline | A human approved the PNG                                                    | no automation             |
-| Scope    | A new case covers a state verified missing live                             | user decision only        |
+| Gate     | Passes when                                                                    | Limit                     |
+| -------- | ------------------------------------------------------------------------------ | ------------------------- |
+| Static   | `yarn stylefix`, `yarn typecheck`, `yarn lint` clean after each stage          | fix before the next stage |
+| Plan     | Reviewer confirms the shape; you judge the scope                               | 2 cycles, then escalate   |
+| Code     | Reviewer returns `PASS`                                                        | 5 cycles, then escalate   |
+| Run      | The whole suite green on the first attempt in the healer's run; a retry is red | 2 heal cycles             |
+| Baseline | A human approved the PNG                                                       | no automation             |
+| Scope    | A new case covers a state verified missing live                                | user decision only        |
 
 Escalating means: state the unresolved findings, stop, and ask. Never loop past a limit.
 

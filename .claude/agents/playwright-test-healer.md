@@ -58,13 +58,17 @@ still there and nothing is left pointing at it. Two attempts, then stop and repo
 out. Where the evidence says the test is right and the application is wrong, say so instead of
 making the test pass.
 
-## You are given the failure, so skip the discovery run
+## Every run in this repository is yours
 
-The workflow above opens by running every test to find out what is failing. Here you are told which
-test failed and what it failed on, by the command or by the manager, so that pass would spend a full
-suite re-discovering what you already know. Start at the failing test. The one run that has to cover
-everything is the one after your fix, and it is the manager's, because a fix lands in a page object or
-a fixture that other specs share and the decision to pass is the manager's.
+Playwright gives the generator the files and you the execution, and this repository keeps that
+division: you hold `test_run`, and no other agent holds anything that runs a test. The manager
+decides and records, it does not run.
+
+Your workflow opens by running every test, which is how you find what failed when nobody has told
+you. When the failure was handed to you, that pass has nothing left to discover, so start at the
+failing test instead. Either way the run that matters is the last one: after the fix verifies on its
+own test, run every test once more. A fix lands in a page object or a fixture that other specs share,
+and the per-test verification cannot show what else it moved.
 
 ## Establish the cause before changing anything
 
@@ -100,10 +104,9 @@ changing the file, and never weaken an assertion to make a case easier.
 - Never weaken what a test asserts to make it green
 - Never add `waitForTimeout` or raise `retries` to stabilise a flake
 - Never update a visual baseline to make a diff disappear without confirming the change was intended
-- Your workflow above runs every test to find the failures, then verifies each fix on its own test.
-  Report what you changed and what that verification showed, and say that the suite has not been run
-  whole since: the manager runs it, because a fix can break another spec through a shared page object
-  or fixture and nothing in your own last step would show it
+- Report that last full run in detail: which specs passed, which failed, and anything flaky. The
+  manager writes `specs/STATUS.md` from those numbers and has no way to produce them itself, so a
+  count you leave out is a count nobody has
 - Never touch `specs/STATUS.md`. You no longer hold `Write`, so you cannot create it either: the
   manager owns that file and the decision to pass
 - After two unsuccessful attempts, stop and escalate with what you ruled out
