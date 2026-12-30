@@ -9,7 +9,7 @@
 //   node scripts/restore-agent-rules.mjs --extract  refresh .claude/agent-rules/ from the agents
 //   node scripts/restore-agent-rules.mjs --check     fail if an agent or skill lost its content
 
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -31,6 +31,7 @@ const SKILL_MARKERS = {
   "playwright-mcp": "## Known Traps In This Application",
   "playwright-pageobject-testing": "## Page Object Structure",
   "playwright-visual-regression": "## Repository Conventions",
+  "playwright-api-contract": "## Repository Conventions",
 };
 
 /**
@@ -137,6 +138,18 @@ function checkAgents() {
 
 function checkSkills() {
   let failed = false;
+
+  for (const dir of readdirSync(resolve(root, ".claude/skills"), {
+    withFileTypes: true,
+  })) {
+    if (dir.isDirectory() && !(dir.name in SKILL_MARKERS)) {
+      console.error(
+        `✗ skill ${dir.name}: not listed in SKILL_MARKERS, so nothing checks it`,
+      );
+      failed = true;
+    }
+  }
+
   for (const [name, marker] of Object.entries(SKILL_MARKERS)) {
     const path = skillPath(name);
     if (!existsSync(path)) {

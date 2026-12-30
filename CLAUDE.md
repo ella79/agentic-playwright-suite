@@ -51,9 +51,11 @@ playwright.config.ts  Playwright configuration (e2e-chromium, e2e-webkit, api, s
 
 ## Writing Tests
 
-The coding standard is in the skills, not here. Both load automatically for the files they govern:
-[page objects and specs](.claude/skills/playwright-pageobject-testing/SKILL.md),
-[screenshots](.claude/skills/playwright-visual-regression/SKILL.md).
+The coding standard is in the skills, not here. Each loads automatically for the files it governs:
+[page objects, specs and API clients](.claude/skills/playwright-pageobject-testing/SKILL.md),
+[screenshots](.claude/skills/playwright-visual-regression/SKILL.md), and
+[the published API contract](.claude/skills/playwright-api-contract/SKILL.md), which decides what the
+API suite should cover rather than how it is written.
 
 ## Persistent State
 
@@ -87,7 +89,7 @@ own, so it is kept in `.claude/agent-rules/<agent>.md` rather than retyped from 
 
 What `init-agents --loop=claude` actually writes, from `playwright/lib/agents/generateAgents.js`:
 `.claude/agents/<agent>.md` and **`.mcp.json`**, both unconditionally; `specs/README.md` and the
-seed file only when they are absent. It never writes `.claude/skills/`, so the three skills here are
+seed file only when they are absent. It never writes `.claude/skills/`, so the four skills here are
 safe. `.mcp.json` is the one file nothing can restore — recover it with
 `git checkout -- .mcp.json`, which `yarn agents:check` tells you to do if either server is gone.
 

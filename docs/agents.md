@@ -1,6 +1,6 @@
 # The Agent Workflow
 
-`.claude/` holds five agents, three skills, two MCP server registrations and the slash commands that
+`.claude/` holds five agents, four skills, two MCP server registrations and the slash commands that
 connect them. They were used to build and audit this suite, not written as decoration.
 
 Planner, generator and healer are generated rather than hand written. `npx playwright init-agents
@@ -20,7 +20,7 @@ divider: a correction written above it is overwritten by the next `init-agents`.
 
 What `init-agents --loop=claude` writes, read from `playwright/lib/agents/generateAgents.js` rather
 than inferred: `.claude/agents/<agent>.md` and **`.mcp.json`**, both unconditionally; `specs/README.md`
-and the seed file only when they are absent. It never writes `.claude/skills/`, so the three skills
+and the seed file only when they are absent. It never writes `.claude/skills/`, so the four skills
 here are untouched by it. `.mcp.json` is the one file nothing can restore, which is why
 `yarn agents:check` also asserts both servers are still configured and tells you to run
 `git checkout -- .mcp.json`.
@@ -90,5 +90,12 @@ something narrower than it received.
 The manager runs that chain for one area and decides which area is next. Its
 workflows cover the cases a suite actually meets: a coverage request, a new
 functional or visual case, a failing baseline, a red pipeline, an existing case that is wrong, a
-plan implemented only in part, and a health check. Skills are not chosen by the agents: they are the
-standards each step is measured against.
+plan implemented only in part, and a health check.
+
+Three of the four skills are standards rather than steps: they load from the `paths` they declare,
+so the agent does not choose them and they are what each step is measured against. The fourth,
+`playwright-api-contract`, is a check instead of a standard. It compares the API suite against the
+list the application publishes at `/api_list` — which endpoints exist, what each answers, what the
+suite covers — so a new endpoint, a changed status code and a withdrawn one are found by comparison
+rather than when a test eventually fails. It decides _what_ the API suite should cover; the
+page-object skill decides _how_ each case is written.
