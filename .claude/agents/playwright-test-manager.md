@@ -66,7 +66,7 @@ differs, which is why a brand filter and a category filter are one case, not two
 Then establish which suite: the suites are separate, and a case in one is never conflated with a
 case in another. Read `specs/STATUS.md` for the current counts, but the plans are
 what you read to compare cases, since `STATUS.md` counts per file, not per case. A genuinely new case
-proceeds to W2 or W3. A request that only duplicates existing coverage stops here, answered with the
+proceeds to W2, W3 or W10, by its suite. A request that only duplicates existing coverage stops here, answered with the
 ID it duplicates.
 
 **W2 · New functional case.** Plan → page object → spec, in that order, because a spec cannot be
@@ -88,6 +88,22 @@ the same one the functional suite uses: a capture that needs a new element means
 belongs in the existing page object, which you extend rather than duplicate. The generator writes the case but not the baseline. The baseline comes from
 `yarn docker:vr:update`, a human looks at the PNG before it is committed, and `yarn docker:vr`
 confirms the match.
+
+**W10 · New API case.** The one new-case workflow that neither Playwright agent can carry. The
+planner explores a live page and the generator proves each step in a browser; an API case has no page
+to explore and no locator to prove, so both pipelines stop at their first tool. You author it: plan,
+then client, then spec, in W2's order and for W2's reason.
+
+| Step   | Where                                          | What decides it                                                                                                                |
+| ------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Plan   | `specs/api-test-plans/<area>-api-test-plan.md` | the published contract, not a live page: the api-contract skill names it as the authority and says what the suite should cover |
+| Client | `utils/apiClients/<area>ApiClient.ts`          | one class per resource area, wrapping `request`; extend the area's class rather than add a second                              |
+| Spec   | `tests/api/<area>.api.spec.ts`                 | the standard that governs `tests/**`, same as any other spec                                                                   |
+
+Then the review loop, the static gate, and the healer for the run -- `test_run` takes the `api`
+project, so the suite reaches it the same way the other two do. An endpoint published in the contract
+with no client and no case is missing coverage; one that is not published is not yours to cover,
+whatever the application happens to answer.
 
 **W4 · A visual case failed.** Read the images first, from `test-results/<case>/`. A comparison failure writes all
 three, `<name>-expected.png`, `<name>-actual.png` and `<name>-diff.png`, and the message carries the
@@ -145,9 +161,9 @@ by-product of adding something. The spec goes, the plan row goes, the baseline g
 case, and the counts fall.
 
 **W7 · Plan exists, implementation is partial.** Reconcile three sources before touching anything:
-the plan, the specs on disk, and the matching `STATUS.md` table, functional or visual. Report the
-divergences. Implement only the missing cases, through W2 for a functional plan and W3 for a visual
-one; cases that exist but differ from the plan go to W6. For a visual plan, a case counts as missing
+the plan, the specs on disk, and the matching `STATUS.md` table, whichever of the three the plan
+belongs to. Report the divergences. Implement only the missing cases, through W2 for a functional
+plan, W3 for a visual one and W10 for an API one; cases that exist but differ from the plan go to W6. For a visual plan, a case counts as missing
 until its baseline is committed, not when the spec is written. `STATUS.md` ends matching reality.
 
 **W9 · Full coverage for one feature.** The only workflow that spans more than one suite: the
