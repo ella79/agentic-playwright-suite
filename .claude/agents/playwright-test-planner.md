@@ -115,6 +115,23 @@ the case masks it instead of raising a threshold. Save to
 `specs/vr-test-plans/<area>-vr-test-plan.md`, IDs `VR-nn`. Shape:
 `.claude/skills/playwright-visual-regression/references/vr-plan-template.md`.
 
+## A case can reach for an endpoint and still be functional
+
+The suite does this in five files, and it is the plan's job to say so, because the generator cannot
+infer it. Two reasons, both already in the code. As an **oracle**: the endpoint states what the page
+ought to be showing, and the case compares the two instead of a list typed into the spec -- the home
+plan's brands case does exactly this, and says why, because the endpoint carries duplicate brand
+names a hardcoded list would get wrong. To reach a **state**: the case creates or deletes through the
+endpoint rather than driving the form that does it, because the form is not what this case is
+proving.
+
+Such a case stays functional or visual. It goes in that suite's plan, not the API one, and the note
+explaining the endpoint goes under `## Locator Notes` beside the locators, as the home plan has it.
+Name the endpoint and the client method there. What decides the suite is what the case proves: a
+screenshot or a behaviour, and the endpoint is a source of truth it checks against. A case with no
+page at all, whose assertion is the response, is the other thing, and that one belongs in the API
+plan.
+
 ## What every plan here must contain
 
 - Confirmed accessible names from the snapshot, so the generator does not re-explore
