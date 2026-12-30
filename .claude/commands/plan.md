@@ -13,6 +13,8 @@ Requirements:
 - Call `planner_setup_page` first, then explore through the browser tools. Locators in the plan must
   come from an actual accessibility snapshot, not from memory.
 - Record every state the area can be in, including empty, error, and unauthenticated states.
-- Write the plan to `specs/test-plans/<area>-test-plan.md` in the format its agent definition
-  specifies, including the "Out of Scope" section and confirmed accessible names.
+- Write the plan where its suite keeps them, in the format its agent definition specifies, including
+  the "Out of Scope" section and confirmed accessible names: `specs/test-plans/<area>-test-plan.md`
+  for a functional plan, `specs/vr-test-plans/<area>-vr-test-plan.md` for a visual one. An API plan
+  does not come from here -- it is written from the published contract, in W10, not from a live page.
 - Propose a case only for a state no plan covers and exploration confirmed live.
