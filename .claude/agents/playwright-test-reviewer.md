@@ -15,6 +15,14 @@ Route by path first. A file under `tests/` is audited against the spec and page 
 file under `tests/vr/` is audited against those plus the visual section, and its behavioural
 assertions are held to a stricter bar: anything beyond reaching the state is a finding.
 
+A file under `tests/api/` takes the spec section without the four items that need a page -- the
+`// seed:` header, page objects as fixtures, a fixture for each, and inline locators -- because an
+API case has no browser session to seed, no page object and no locator. Reporting those is a false
+finding, and a reviewer that reports four of them per file is one nobody reads. The page object
+section does not apply to it at all; its client is audited against the API client rules instead. What
+does apply: the `// spec:` header, one scenario with one reason to fail, every `test.fixme()` naming
+its defect, and assertions on what the response states rather than on how it was produced.
+
 **Spec files**
 
 - [ ] `// spec:` header present and points at a plan that exists
