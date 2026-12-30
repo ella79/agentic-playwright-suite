@@ -82,54 +82,61 @@ function extract() {
   }
 }
 
+/**
+ * What an agent file should contain: the generated half it currently has, plus the canonical rules
+ * block. Returns null, having said why, when the canonical file is missing — shared by both modes
+ * so they cannot disagree about what "in sync" means.
+ */
+function reconcile(name) {
+  if (!existsSync(rulesPath(name))) {
+    console.error(`✗ ${name}: .claude/agent-rules/${name}.md is missing`);
+    return null;
+  }
+  const current = readFileSync(agentPath(name), "utf8");
+  const rules = readFileSync(rulesPath(name), "utf8");
+  return { current, wanted: compose(split(current).generated, rules) };
+}
+
 function restore() {
   for (const name of AGENTS) {
-    if (!existsSync(rulesPath(name))) {
-      console.error(`✗ ${name}: .claude/agent-rules/${name}.md is missing`);
+    const state = reconcile(name);
+    if (state === null) {
       process.exitCode = 1;
       continue;
     }
-    const current = readFileSync(agentPath(name), "utf8");
-    const wanted = compose(
-      split(current).generated,
-      readFileSync(rulesPath(name), "utf8"),
-    );
-    if (current === wanted) {
+    if (state.current === state.wanted) {
       console.log(`· ${name}: already in sync`);
       continue;
     }
-    writeFileSync(agentPath(name), wanted, "utf8");
+    writeFileSync(agentPath(name), state.wanted, "utf8");
     console.log(`✓ ${name}: project rules re-attached`);
   }
 }
 
-function check() {
+function checkAgents() {
   let failed = false;
-
   for (const name of AGENTS) {
-    if (!existsSync(rulesPath(name))) {
-      console.error(`✗ ${name}: .claude/agent-rules/${name}.md is missing`);
+    const state = reconcile(name);
+    if (state === null) {
       failed = true;
       continue;
     }
-    const current = readFileSync(agentPath(name), "utf8");
-    const wanted = compose(
-      split(current).generated,
-      readFileSync(rulesPath(name), "utf8"),
-    );
-    if (current === wanted) {
+    if (state.current === state.wanted) {
       console.log(`✓ ${name}`);
       continue;
     }
-    const { rules } = split(current);
     console.error(
-      rules === null
+      split(state.current).rules === null
         ? `✗ ${name}: the project rules block is gone — run \`yarn agents:restore\``
         : `✗ ${name}: the project rules block differs from .claude/agent-rules/${name}.md`,
     );
     failed = true;
   }
+  return failed;
+}
 
+function checkSkills() {
+  let failed = false;
   for (const [name, marker] of Object.entries(SKILL_MARKERS)) {
     const path = skillPath(name);
     if (!existsSync(path)) {
@@ -144,28 +151,34 @@ function check() {
     }
     console.log(`✓ skill ${name}`);
   }
+  return failed;
+}
 
+function checkMcp() {
   const mcpPath = resolve(root, ".mcp.json");
+  const recover = "recover it with `git checkout -- .mcp.json`";
   if (!existsSync(mcpPath)) {
-    console.error(
-      "✗ .mcp.json is missing — restore it with `git checkout -- .mcp.json`",
-    );
-    failed = true;
-  } else {
-    const mcp = readFileSync(mcpPath, "utf8");
-    const lost = MCP_SERVERS.filter((name) => !mcp.includes(`"${name}"`));
-    if (lost.length > 0) {
-      console.error(
-        `✗ .mcp.json no longer configures ${lost.join(", ")} — init-agents rewrites this file, ` +
-          "so recover it with `git checkout -- .mcp.json`",
-      );
-      failed = true;
-    } else {
-      console.log("✓ .mcp.json");
-    }
+    console.error(`✗ .mcp.json is missing — ${recover}`);
+    return true;
   }
+  const mcp = readFileSync(mcpPath, "utf8");
+  const lost = MCP_SERVERS.filter((name) => !mcp.includes(`"${name}"`));
+  if (lost.length > 0) {
+    console.error(
+      `✗ .mcp.json no longer configures ${lost.join(", ")} — init-agents rewrites ` +
+        `this file, so ${recover}`,
+    );
+    return true;
+  }
+  console.log("✓ .mcp.json");
+  return false;
+}
 
-  if (failed) {
+function check() {
+  // Collected into an array, not chained with `||`: every check runs, so one command reports
+  // everything that is wrong rather than only the first thing.
+  const results = [checkAgents(), checkSkills(), checkMcp()];
+  if (results.includes(true)) {
     console.error(
       "\nProject content is missing. See CLAUDE.md § Agent System.",
     );
@@ -173,11 +186,22 @@ function check() {
   }
 }
 
+const MODES = { "--extract": extract, "--check": check, "--restore": restore };
 const mode = process.argv[2] ?? "--restore";
-if (mode === "--extract") extract();
-else if (mode === "--check") check();
-else if (mode === "--restore") restore();
-else {
-  console.error(`unknown mode: ${mode}`);
+const run = MODES[mode];
+
+if (!run) {
+  console.error(
+    `unknown mode: ${mode} (expected ${Object.keys(MODES).join(", ")})`,
+  );
   process.exitCode = 1;
+} else {
+  // One guard for every file this reads: an unreadable or malformed file should fail the gate with
+  // a line someone can act on, not a stack trace.
+  try {
+    run();
+  } catch (error) {
+    console.error(`✗ ${error.message}`);
+    process.exitCode = 1;
+  }
 }
