@@ -1,6 +1,6 @@
 ---
 description: Run a full plan to implement to review to validate cycle for a feature area
-argument-hint: <feature area>
+argument-hint: <feature area, or a single case>
 allowed-tools: Task, Read, Write, Edit, Grep, Glob, Bash, TodoWrite
 ---
 
