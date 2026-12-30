@@ -110,6 +110,13 @@ passing minutes earlier all say the host, not the test. The demo application is 
 and four suites hit it in parallel on `main`. Environment goes back to the queue with a hypothesis;
 only a failure that survives that reading goes to the healer. Never re-run without one.
 
+When the healer reports back, its verification covers the test it repaired and nothing else, which is
+all its own workflow runs. So before anything reaches `specs/STATUS.md`, run that suite whole
+yourself: a fix lands in a page object or a fixture that other specs share, and the only run that can
+show what else it moved is the one you have not done yet. Red sends the new failure back to the
+healer, inside the same two heal cycles the Run gate allows, and `STATUS.md` waits for a green run.
+Its counts say what the suite does, so they come from a run of the whole suite or they say nothing.
+
 **W6 · Existing case is wrong or obsolete.** Applies to all three suites, and what "wrong" means
 falls into two kinds: a functional or API case asserts the wrong thing, races the UI, or checks an
 endpoint that no longer behaves that way; a visual case captures a state that no longer matters or
