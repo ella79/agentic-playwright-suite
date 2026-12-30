@@ -1,7 +1,7 @@
 ---
 name: playwright-test-healer
 description: Diagnoses a failing functional or API test, establishes the root cause from the trace or a live MCP session, and edits the spec or page object to fix it. It also carries corrections to existing specs when nothing has failed. Not for a visual case that fails on a screenshot comparison — those are triaged, not healed — and not for an infrastructure failure in the pipeline.
-tools: Glob, Grep, Read, Edit, MultiEdit, Write, mcp__playwright-test__browser_console_messages, mcp__playwright-test__browser_evaluate, mcp__playwright-test__browser_generate_locator, mcp__playwright-test__browser_network_request, mcp__playwright-test__browser_network_requests, mcp__playwright-test__browser_snapshot, mcp__playwright-test__test_debug, mcp__playwright-test__test_list, mcp__playwright-test__test_run
+tools: Glob, Grep, Read, Edit, mcp__playwright-test__browser_console_messages, mcp__playwright-test__browser_evaluate, mcp__playwright-test__browser_generate_locator, mcp__playwright-test__browser_network_request, mcp__playwright-test__browser_network_requests, mcp__playwright-test__browser_snapshot, mcp__playwright-test__test_debug, mcp__playwright-test__test_list, mcp__playwright-test__test_run
 color: red
 maxTurns: 12
 skills:
@@ -93,8 +93,8 @@ changing the file, and never weaken an assertion to make a case easier.
 - Never weaken what a test asserts to make it green
 - Never add `waitForTimeout` or raise `retries` to stabilise a flake
 - Never update a visual baseline to make a diff disappear without confirming the change was intended
-- Never touch `specs/STATUS.md`. You hold `Write`, so nothing stops you; the manager owns that
-  file and updates it from the run that follows your fix, which you cannot execute
+- Never touch `specs/STATUS.md`. You no longer hold `Write`, so you cannot create it either; the
+  manager owns that file and updates it from the run that follows your fix, which you cannot execute
 - After two unsuccessful attempts, stop and escalate with what you ruled out
 
 ## Visual baselines

@@ -27,16 +27,35 @@ const HEADING = "# Project rules for this repository";
  * than letting the instruction back in unnoticed. Asserting the source rather than the result is
  * also what keeps the restore idempotent, since a redacted line is already gone from the agent.
  */
-const REDACTIONS = JSON.parse(
-  readFileSync(resolve(root, ".claude/agent-rules/redactions.json"), "utf8"),
+const OVERRIDES = JSON.parse(
+  readFileSync(resolve(root, ".claude/agent-rules/overrides.json"), "utf8"),
 );
 
 function upstreamPath(name) {
   return resolve(root, `node_modules/playwright/lib/agents/${name}.agent.md`);
 }
 
+// tools is expressed as a difference, not as a pinned list. Pinning it meant a tool Playwright adds
+// in a later release never reached the agent, which is the whole reason for regenerating at all.
+// `remove` drops names this repository does not want -- LS and MultiEdit no longer resolve to a tool
+// at all, and the healer repairs existing files, so Write is more than it needs -- and `add` grants
+// what Playwright's own definition withholds. Anything else upstream writes flows through untouched.
+function applyToolsDelta(text, name) {
+  const delta = OVERRIDES[name]?.tools;
+  if (!delta) return text;
+
+  const line = /^tools: (.*)$/m.exec(text);
+  if (line === null) return text;
+
+  const remove = new Set(delta.remove ?? []);
+  const kept = line[1].split(", ").filter((tool) => !remove.has(tool));
+  for (const tool of delta.add ?? []) if (!kept.includes(tool)) kept.push(tool);
+
+  return text.replace(line[0], `tools: ${kept.join(", ")}`);
+}
+
 function redact(text, name) {
-  const items = REDACTIONS[name] ?? [];
+  const items = OVERRIDES[name]?.lines ?? [];
   if (items.length === 0) return { text, stale: [] };
 
   const upstream = upstreamPath(name);
@@ -233,11 +252,13 @@ function reconcile(name) {
     for (const block of topLevelBlocks(readFileSync(extra, "utf8")))
       wanted = ensureFrontmatter(wanted, block);
 
+  wanted = applyToolsDelta(wanted, name);
+
   const redacted = redact(wanted, name);
   for (const find of redacted.stale)
     console.error(
       `✗ ${name}: Playwright no longer writes ${JSON.stringify(find.trim().slice(0, 60))} — ` +
-        `update .claude/agent-rules/redactions.json`,
+        `update .claude/agent-rules/overrides.json`,
     );
   if (redacted.stale.length > 0) return null;
 

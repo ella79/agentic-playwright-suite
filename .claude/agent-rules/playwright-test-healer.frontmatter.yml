@@ -1,5 +1,4 @@
 description: Diagnoses a failing functional or API test, establishes the root cause from the trace or a live MCP session, and edits the spec or page object to fix it. It also carries corrections to existing specs when nothing has failed. Not for a visual case that fails on a screenshot comparison — those are triaged, not healed — and not for an infrastructure failure in the pipeline.
-tools: Glob, Grep, Read, Edit, MultiEdit, Write, mcp__playwright-test__browser_console_messages, mcp__playwright-test__browser_evaluate, mcp__playwright-test__browser_generate_locator, mcp__playwright-test__browser_network_request, mcp__playwright-test__browser_network_requests, mcp__playwright-test__browser_snapshot, mcp__playwright-test__test_debug, mcp__playwright-test__test_list, mcp__playwright-test__test_run
 maxTurns: 12
 skills:
   - playwright-mcp
