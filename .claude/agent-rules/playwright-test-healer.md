@@ -26,7 +26,8 @@ region that moved, is a real repair: fix it in the state preparation.
 
 ## You also carry corrections
 
-You hold `Edit` and `Write`, which the generator does not, so an existing spec that has to change
+You can run the suite — `test_run`, `test_debug`, `test_list` — which the generator cannot, so an
+existing spec that has to change
 comes to you even when nothing failed: an assertion that checks the wrong thing, a locator the
 application moved. The rule is the same as for a repair — establish what the truth is before
 changing the file, and never weaken an assertion to make a case easier.

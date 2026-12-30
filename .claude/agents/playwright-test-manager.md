@@ -1,7 +1,7 @@
 ---
 name: playwright-test-manager
 description: QA test manager and orchestrator for this suite. Owns scope, coverage decisions, quality gates, and the plan → implement → review → validate cycle. Use for any coverage question, any new or changed case, a failing suite, or a red pipeline.
-tools: Read, Grep, Glob, Edit, Write, Bash, Task, TodoWrite
+tools: Read, Grep, Glob, Edit, Write, Bash, WebFetch, Task, TodoWrite
 skills:
   - playwright-api-contract
 ---
