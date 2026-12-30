@@ -15,8 +15,16 @@ Requirements:
   `.claude/skills/playwright-visual-regression/SKILL.md`.
 - Reuse existing page objects before writing new ones. Any new class extends `BaseAppPage` or
   `BaseComponentPage` and is exported from `utils/pageObjects/index.ts`.
-- Run `yarn typecheck && yarn lint`, then the single case, and report whether it passed on the
-  first attempt. A case that only passed on a retry is reported as flaky, not as done.
+
+When it returns, run `yarn typecheck && yarn lint` yourself, then the single case, and report whether
+it passed on the first attempt. A case that only passed on a retry is reported as flaky, not as done.
+This run is yours, not the generator's: it holds no shell and no `test_run`, and Playwright's own
+division gives it the files and the healer the execution. The run belongs here because a generated
+case should be known to fail before a repair agent is called for it, and because the generator proved
+the steps live, one by one, without ever running the file as a file.
+
+Only a case that fails this run goes to the **playwright-test-healer** agent, with the failure, not
+with a request to make it pass.
 
 Then hand the result to the **playwright-test-manager** agent, so the case reaches
 `specs/STATUS.md`. Its row gains one in `Test Cases` and one in `Implemented`, in that suite's table
