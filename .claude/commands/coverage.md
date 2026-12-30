@@ -3,7 +3,7 @@ description: Audit suite coverage against the plans and decide what to work on n
 allowed-tools: Task, Read, Grep, Glob
 ---
 
-Delegate to the **playwright-test-manager** agent.
+Delegate to the **playwright-test-manager** agent, workflow W7.
 
 Ask it to:
 
@@ -21,3 +21,6 @@ Ask it to:
    missing, not a count to fill.
 
 Focus area, if given: $ARGUMENTS
+
+This command reconciles and recommends; it does not implement. Missing cases are built through
+`/cycle`, and a case that exists but differs from its plan goes to `/correct`.

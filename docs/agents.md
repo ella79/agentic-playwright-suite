@@ -58,6 +58,7 @@ ships a name that does collide.
 | `/baseline [case]`  | The manager triages a failing visual case before any baseline changes       |
 | `/triage [run]`     | The manager separates an infrastructure failure from a test failure         |
 | `/correct <case>`   | The manager corrects or retires a case that is wrong or obsolete            |
+| `/health [suite]`   | The manager reads pass rate, flaky rate and repeat offenders per suite      |
 
 Two MCP servers are registered in `.mcp.json`. `playwright-test`
 (`npx playwright run-test-mcp-server`) is the authoring server the generated agents use. It reads
