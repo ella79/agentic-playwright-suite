@@ -218,7 +218,6 @@ export const test = base.extend<Fixtures & { allureLabels: void }>({
     { timeout: PROVISIONING_TIMEOUT },
   ],
 
-  /** A signed-out page, for a case that compares a guest with the signed-in visitor. */
   /**
    * The two API clients, built on the `request` fixture the same way a page
    * object is built on `page`. A spec that needs one asks for it by name
@@ -235,6 +234,7 @@ export const test = base.extend<Fixtures & { allureLabels: void }>({
     await use(new CatalogApiClient(request));
   },
 
+  /** A signed-out page, for a case that compares a guest with the signed-in visitor. */
   guestPage: async ({ browser }, use) => {
     const context = await browser.newContext({
       storageState: { cookies: [], origins: [] },
