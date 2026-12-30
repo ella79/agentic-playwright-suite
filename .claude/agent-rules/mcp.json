@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "playwright-test": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["playwright", "run-test-mcp-server"]
+    },
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "playwright-mcp",
+        "--isolated",
+        "--test-id-attribute",
+        "data-qa",
+        "--viewport-size",
+        "1920,1080"
+      ]
+    }
+  }
+}

@@ -265,7 +265,45 @@ function reconcile(name) {
   return { current, wanted: redacted.text };
 }
 
+// init-agents rewrites .mcp.json unconditionally and writes only its own playwright-test server, so
+// the playwright server this repository explores with is dropped at every regeneration. Nothing used
+// to put it back. The saved copy is merged in, server by server: a server init-agents wrote keeps
+// what it wrote, so an upstream change to playwright-test's command survives, and only a server that
+// went missing is restored.
+function restoreMcpServers() {
+  const saved = resolve(root, ".claude/agent-rules/mcp.json");
+  const live = resolve(root, ".mcp.json");
+  if (!existsSync(saved) || !existsSync(live)) return false;
+
+  const want = JSON.parse(readFileSync(saved, "utf8")).mcpServers ?? {};
+  const config = JSON.parse(readFileSync(live, "utf8"));
+  config.mcpServers ??= {};
+
+  const added = [];
+  for (const [key, server] of Object.entries(want)) {
+    const live = config.mcpServers[key];
+    if (live === undefined) {
+      config.mcpServers[key] = server;
+      added.push(key);
+      continue;
+    }
+    // A server init-agents wrote keeps every field it wrote, so an upstream change to its command or
+    // arguments survives; only a field it leaves out, such as the transport type, is filled back in.
+    for (const [field, value] of Object.entries(server))
+      if (!(field in live)) {
+        live[field] = value;
+        added.push(`${key}.${field}`);
+      }
+  }
+  if (added.length === 0) return false;
+  writeFileSync(live, `${JSON.stringify(config, null, 2)}\n`);
+  console.log(`✓ .mcp.json: restored ${added.join(", ")}`);
+  return true;
+}
+
 function restore() {
+  restoreMcpServers();
+
   for (const name of AGENTS) {
     const state = reconcile(name);
     if (state === null) {
