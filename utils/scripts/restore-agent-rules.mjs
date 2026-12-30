@@ -69,8 +69,19 @@ function split(text) {
   };
 }
 
+// A generated half that already ends with a separator would meet the one compose adds and leave
+// two. init-agents writes none, so this only bites a file cut by hand — but the restore has to
+// survive that too, or a botched edit leaves an agent that no longer parses. The count guard keeps
+// the frontmatter safe: its opening and closing `---` are the first two, so a file cut down to
+// frontmatter alone has exactly two and nothing is stripped.
+const stripTrailingDivider = (text) => {
+  const trimmed = text.trimEnd();
+  if ((trimmed.match(/^---$/gm) ?? []).length < 3) return trimmed;
+  return trimmed.replace(/\n+---$/, "").trimEnd();
+};
+
 const compose = (generated, rules) =>
-  `${generated.trimEnd()}\n\n---\n\n${rules.trim()}\n`;
+  `${stripTrailingDivider(generated)}\n\n---\n\n${rules.trim()}\n`;
 
 function extract() {
   for (const name of AGENTS) {
