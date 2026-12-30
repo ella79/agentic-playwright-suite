@@ -107,6 +107,12 @@ data generators from `utils/testData.ts`, the same ones the functional suite use
 take is a page object: the eleven declared in that file are built only when a test names one, and an
 API case names `request` alone.
 
+The borrowing runs the other way too, and that is the part to be careful with: the functional suite
+reaches for an API client in four of its files and the visual suite in one, to reach a state without
+driving the form that produces it. So a client is not private to `tests/api/`. Change a method's
+signature and the specs that break are in all three suites, including ones the change never looked
+at.
+
 Then the review loop, the static gate, and the healer for the run -- `test_run` takes the `api`
 project, so the suite reaches it the same way the other two do. An endpoint published in the contract
 with no client and no case is missing coverage; one that is not published is not yours to cover,

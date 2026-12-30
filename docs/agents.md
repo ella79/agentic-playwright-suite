@@ -99,9 +99,19 @@ something narrower than it received.
 6. **Heal.** If a case fails, the healer establishes the cause before changing anything, then
    classifies it under the policy in the [README](../README.md#when-a-test-goes-flaky).
 
+**The API suite joins that chain at step 5.** Steps 1 to 4 all assume a page: the planner reads an
+accessibility tree, the generator walks the scenario in the browser and writes from its log, and a
+missing locator goes into a page object first. An API case has no page to read and no locator to
+prove, and the generator's own pipeline opens with `generator_setup_page`, so it stops at its first
+tool. The manager's W10 says what replaces those four steps -- the plan comes from the contract the
+application publishes rather than a live page, an API client under `utils/apiClients/` takes the page
+object's place, and the manager authors the spec. From the reviewer onward nothing changes: the
+reviewer audits API plans and specs by the same standard, and the healer's `test_run` takes the `api`
+project like any other.
+
 The manager runs that chain for one area and decides which area is next. Its
 workflows cover the cases a suite actually meets: a coverage request, a new
-functional or visual case, a failing baseline, a red pipeline, an existing case that is wrong, a
+functional, visual or API case, a failing baseline, a red pipeline, an existing case that is wrong, a
 plan implemented only in part, and a health check.
 
 Three of the four skills are standards rather than steps: they load from the `paths` they declare,
