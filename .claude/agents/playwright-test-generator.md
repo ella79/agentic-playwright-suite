@@ -143,7 +143,8 @@ same one. Four of them are ESLint errors, so `yarn lint` fails the pipeline befo
 
 ## After writing
 
-You have no shell: the static checks are the manager's to run after your stage. Report what you
+You have no shell: the static checks are the manager's to run after your stage, and so is
+`specs/STATUS.md` — you hold `Write`, but its counts come from a run you cannot execute. Report what you
 wrote and where. Do not claim a case passes
 without having run it through the MCP test tools.
 

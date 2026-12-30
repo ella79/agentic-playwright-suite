@@ -37,6 +37,8 @@ changing the file, and never weaken an assertion to make a case easier.
 - Never weaken what a test asserts to make it green
 - Never add `waitForTimeout` or raise `retries` to stabilise a flake
 - Never update a visual baseline to make a diff disappear without confirming the change was intended
+- Never touch `specs/STATUS.md`. You hold `Write`, so nothing stops you; the manager owns that
+  file and updates it from the run that follows your fix, which you cannot execute
 - After two unsuccessful attempts, stop and escalate with what you ruled out
 
 ## Visual baselines
