@@ -18,3 +18,8 @@ session, and classify the failure per its definition. Hard limits it may not cro
   rather than editing the test until it passes
 
 It reports root cause, evidence, fix, and a clean verification run without retries.
+
+Then hand that report to the **playwright-test-manager** agent, so the repair reaches
+`specs/STATUS.md`. The counts hold, because a repair adds no case, but the result columns are
+rewritten from the verification run, and a case that passed only on a retry is recorded as flaky
+rather than as passed. If the fix was a `test.fixme()`, the `Fixme` column moves instead.

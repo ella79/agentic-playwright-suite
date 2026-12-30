@@ -17,3 +17,9 @@ Requirements:
   `BaseComponentPage` and is exported from `utils/pageObjects/index.ts`.
 - Run `yarn typecheck && yarn lint`, then the single case, and report whether it passed on the
   first attempt. A case that only passed on a retry is reported as flaky, not as done.
+
+Then hand the result to the **playwright-test-manager** agent, so the case reaches
+`specs/STATUS.md`. Its row gains one in `Test Cases` and one in `Implemented`, in that suite's table
+only, and the result columns carry the numbers of the run you just made. The generator cannot do
+this and is told not to try: those counts come from a run it has no shell to execute. A case
+implemented but absent from `STATUS.md` is coverage the next reader cannot see.
