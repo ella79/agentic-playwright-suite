@@ -100,6 +100,13 @@ then client, then spec, in W2's order and for W2's reason.
 | Client | `utils/apiClients/<area>ApiClient.ts`          | one class per resource area, wrapping `request`; extend the area's class rather than add a second                              |
 | Spec   | `tests/api/<area>.api.spec.ts`                 | the standard that governs `tests/**`, same as any other spec                                                                   |
 
+**What the suite still shares.** It takes `test` and `expect` from
+`utils/fixtures/testFixtures.ts`, not from `@playwright/test`, because `allureLabels` is an auto
+fixture there and a spec that bypasses it produces results the dashboard cannot group. It takes its
+data generators from `utils/testData.ts`, the same ones the functional suite uses. What it does not
+take is a page object: the eleven declared in that file are built only when a test names one, and an
+API case names `request` alone.
+
 Then the review loop, the static gate, and the healer for the run -- `test_run` takes the `api`
 project, so the suite reaches it the same way the other two do. An endpoint published in the contract
 with no client and no case is missing coverage; one that is not published is not yours to cover,
