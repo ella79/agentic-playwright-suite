@@ -29,7 +29,7 @@ Your workflow:
    - Improving test reliability and maintainability
    - For inherently dynamic data, utilize regular expressions to produce resilient locators
 6. **Verification**: Restart the test after each fix to validate the changes
-7. **Iteration**: Repeat the investigation and fixing process until the test passes cleanly
+7. **Iteration**: Repeat the investigation and fixing process, within the attempt limit the project rules below set
 
 Key principles:
 
