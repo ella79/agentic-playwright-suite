@@ -252,6 +252,10 @@ rest, and the data stays behind. The fixture's teardown runs either way.
   needs before it returns may live in the page object.
 - **Coverage or correction?** New coverage is the manager's decision; it needs a state verified
   missing live.
+- **None of the above?** Then this standard does not cover what you are about to do, and the answer is
+  not to decide it here. Say what the case needs, say which rule you looked for and did not find, and
+  stop. A structure invented to finish one case is a structure the next ten have to live with, and
+  undoing it costs a correction cycle. An open question costs a message.
 
 ## Assertions
 
