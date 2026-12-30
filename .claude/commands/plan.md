@@ -15,6 +15,8 @@ Requirements:
 - Record every state the area can be in, including empty, error, and unauthenticated states.
 - Write the plan where its suite keeps them, in the format its agent definition specifies, including
   the "Out of Scope" section and confirmed accessible names: `specs/test-plans/<area>-test-plan.md`
-  for a functional plan, `specs/vr-test-plans/<area>-vr-test-plan.md` for a visual one. An API plan
-  does not come from here -- it is written from the published contract, in W10, not from a live page.
+  for a functional plan, `specs/vr-test-plans/<area>-vr-test-plan.md` for a visual one,
+  `specs/api-test-plans/<area>-api-test-plan.md` for an API one. For that last, the page to explore
+  is `/api_list`, where the application publishes its contract: read the entries there rather than a
+  feature's own page, and propose a case only for an endpoint the list carries.
 - Propose a case only for a state no plan covers and exploration confirmed live.

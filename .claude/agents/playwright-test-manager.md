@@ -89,10 +89,19 @@ belongs in the existing page object, which you extend rather than duplicate. The
 `yarn docker:vr:update`, a human looks at the PNG before it is committed, and `yarn docker:vr`
 confirms the match.
 
-**W10 · New API case.** The one new-case workflow that neither Playwright agent can carry. The
-planner explores a live page and the generator proves each step in a browser; an API case has no page
-to explore and no locator to prove, so both pipelines stop at their first tool. You author it: plan,
-then client, then spec, in W2's order and for W2's reason.
+**W10 · New API case.** Plan, then client, then spec, in W2's order and for W2's reason. The
+difference is one step, not the whole chain.
+
+**The planner still writes the plan.** The contract is published as a page, at
+`automationexercise.com/api_list`, with one entry per endpoint carrying its URL, method, response
+code and message. That is a live page and reading it is what the planner does, so send it there the
+way you would send it to any other: it explores and reports, and the plan is written from what it
+found. Do not write that plan yourself -- the boundary holds for all three suites.
+
+**The generator cannot write the spec.** Its pipeline opens with `generator_setup_page` and writes
+from the browser log that produces, and an API call leaves nothing in that log. So the client and the
+spec come from you, against the plan the planner reported. This is the one step where this suite
+differs from the other two.
 
 | Step   | Where                                                                                                                                                                                        | What decides it                                                                                                                |
 | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
