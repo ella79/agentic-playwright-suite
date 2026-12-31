@@ -51,7 +51,7 @@
     "@typescript-eslint/eslint-plugin": "8.76.0",
     "@typescript-eslint/parser": "8.76.0",
     "allure-commandline": "2.46.2",
-    "allure-playwright": "3.16.0",
+    "allure-playwright": "3.17.0",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
     "eslint-plugin-playwright": "2.12.3",
