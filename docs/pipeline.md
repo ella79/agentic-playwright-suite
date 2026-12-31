@@ -61,6 +61,20 @@ highest id, which is not the latest attempt: on 2026-12-31 a `main` run publishe
 attempt's `e2e-chromium` results over the passing third's, and the dashboard's contract check caught
 it as a suite named `e2e-chromium` that should not exist. The suffix removes the choice.
 
+The suffix reaches further than the names, and the first attempt at it missed where. A download
+given `pattern:` rather than `name:`, and no `merge-multiple`, lays each artifact down in a
+directory called after the artifact -- so `json-reports/` holds `results-json-api-3`, not
+`results-json-api`. Any path built from an artifact name has to carry the attempt as well: the four
+`--suite` arguments to `build-metrics.mjs` did not, and the first `main` run after the change died
+on ENOENT. Adding an artifact that a later step reads by path means suffixing the path too. The
+downloads given `name:` are free of this, each landing in a `path:` of its own, and so are the blob
+reports, which `merge-multiple: true` flattens into one directory.
+
+Every artifact carries `retention-days: 30`, so a failed attempt's results are readable for a month
+and then go, the passing attempt's with them. That is the whole point of keeping both rather than
+overwriting: overwriting deletes the failed attempt the moment the next one uploads, which is well
+inside the hours when someone is still reading it.
+
 ## Branch Protection
 
 `main` accepts no direct pushes, from anyone, and the bypass list is empty on purpose: a rule with an
