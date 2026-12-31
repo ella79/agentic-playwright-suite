@@ -41,8 +41,8 @@ Seed: `specs/seed.spec.ts`
 
 - The subscription form is shared markup with the home page: the same locator on `HomePage` (or a
   shared component) resolves on both, so it is not duplicated here.
-- TC-10 cross-validates the deletion against `GET /api/getUserDetailByEmail` (`AccountApiClient`),
-  which answers 404 once the account is gone, rather than trusting the UI banner alone.
+- TC-10 cross-validates the deletion against `GET /api/getUserDetailByEmail`
+  (`accountApi.getUserDetailByEmail()`), which answers 404 once the account is gone, rather than trusting the UI banner alone.
 
 ## Out of Scope
 

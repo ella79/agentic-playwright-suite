@@ -41,7 +41,7 @@ Seed: `specs/seed.spec.ts`
 - The subscription form is shared markup with the home page: the same locator on `HomePage` (or a
   shared component) resolves on both, so it is not duplicated here.
 - TC-11 cross-validates the account the UI created against `GET /api/getUserDetailByEmail`
-  (`AccountApiClient`), since that endpoint exists and the signup flow has nothing else to prove
+  (`accountApi.getUserDetailByEmail()`), since that endpoint exists and the signup flow has nothing else to prove
   beyond what the UI already shows.
 
 ## Out of Scope

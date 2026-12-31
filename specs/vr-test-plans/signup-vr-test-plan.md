@@ -33,6 +33,9 @@ rejected state, and the confirmation it ends on.
   box: the heading (`signupHeading`) is the form's sibling inside `.signup-form`, not its parent, so
   no single locator's own box covers both. Otherwise, every case uses the project default threshold
   and no mask.
+- VR-16 registers its already-existing account through `accountApi.createAccount()` with a fixed
+  literal email, not `uniqueAccount`, so the rejected field shows the same text on every capture,
+  and removes it with `accountApi.deleteAccount()` afterwards.
 
 ## Out of Scope
 
