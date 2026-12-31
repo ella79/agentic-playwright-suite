@@ -8,9 +8,9 @@ Shared conventions: [`README.md`](README.md). Seed: `specs/seed.spec.ts`.
 | ----------- | ------------------------------------------------- |
 | Page URL    | `/product_details/<id>`                           |
 | Page Title  | `Automation Exercise - Product Details`           |
-| Spec File   | `vr-tests/product-detail.vr.spec.ts`              |
+| Spec File   | `tests/vr/product-detail.vr.spec.ts`              |
 | Page Object | `utils/pageObjects/products/productDetailPage.ts` |
-| Baselines   | `vr-tests/product-detail.vr.spec.ts-snapshots/`   |
+| Baselines   | `tests/vr/product-detail.vr.spec.ts-snapshots/`   |
 
 ## Scope
 
@@ -37,6 +37,9 @@ submitted.
   `#reviews`: the latter two are both zero-height tab wrappers for the same reason as the rest of
   this page's rows, and neither includes the "WRITE YOUR REVIEW" tab label, which is `#reviews`'s own
   sibling rather than its parent. This wrapper has a real height and holds both. Verified live.
+- VR-22 and VR-23 capture a whole-pixel clip of `reviewSection` (`pixelAlignedClip`), not an
+  element screenshot: the wrapper's height is fractional, so an element capture can change size by a
+  pixel between runs.
 - VR-23 exists for the same reason as `payment-vr-test-plan.md`'s VR-32: name, email and review all
   carry `required`, verified live, so the browser's own field validation blocks the submit.
 - VR-24 also captures the viewport rather than `reviewSection`: the success banner's own row

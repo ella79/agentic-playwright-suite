@@ -1,7 +1,7 @@
 ---
 description: Read the last red pipeline run and separate an infrastructure failure from a test failure
 argument-hint: [run id, defaults to the latest failed run on this branch]
-allowed-tools: Read, Grep, Glob, Bash(gh run *), Bash(gh pr checks *)
+allowed-tools: Agent, Read, Grep, Glob, Bash(gh run *), Bash(gh pr checks *)
 ---
 
 Delegate to the **playwright-test-manager** agent, workflow W5.

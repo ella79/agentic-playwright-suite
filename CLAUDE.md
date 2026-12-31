@@ -34,9 +34,9 @@ Base URL defaults to `https://automationexercise.com`. Override with `E2E_BASE_U
 ## Project Structure
 
 ```
-tests/               Functional E2E spec files (*.spec.ts), one directory per feature area
-api-tests/           API spec files (*.api.spec.ts), one per resource area, no browser
-vr-tests/            Visual regression spec files (*.vr.spec.ts) + baseline snapshots
+tests/e2e/           Functional E2E spec files (*.spec.ts), one directory per feature area
+tests/api/           API spec files (*.api.spec.ts), one per resource area, no browser
+tests/vr/            Visual regression spec files (*.vr.spec.ts) + baseline snapshots
 specs/               Test plans (Markdown) + STATUS.md + seed.spec.ts
 utils/
   pageObjects/        Page object classes, BaseAppPage (pages) / BaseComponentPage (modals)
@@ -51,9 +51,11 @@ playwright.config.ts  Playwright configuration (e2e-chromium, e2e-webkit, api, s
 
 ## Writing Tests
 
-The coding standard is in the skills, not here. Both load automatically for the files they govern:
-[page objects and specs](.claude/skills/playwright-pageobject-testing/SKILL.md),
-[screenshots](.claude/skills/playwright-visual-regression/SKILL.md).
+The coding standard is in the skills, not here. Each loads automatically for the files it governs:
+[page objects, specs and API clients](.claude/skills/playwright-pageobject-testing/SKILL.md),
+[screenshots](.claude/skills/playwright-visual-regression/SKILL.md), and
+[the published API contract](.claude/skills/playwright-api-contract/SKILL.md), which decides what the
+API suite should cover rather than how it is written.
 
 ## Persistent State
 
@@ -74,9 +76,20 @@ delegates to the four specialists.
 | `playwright-test-healer`    | Diagnoses failures, edits specs     | `init-agents` |
 
 Planner, generator and healer are regenerated after a Playwright upgrade with
-`npx playwright init-agents --loop=claude`; re-append the project rules section each one ends with.
+`npx playwright init-agents --loop=claude`, which rewrites everything above each one's
+`# Project rules for this repository` divider. The block below that divider is this repository's
+own, so it is kept in `.claude/agent-rules/<agent>.md` rather than retyped from memory:
 
-Slash commands in `.claude/commands/` invoke them: `/coverage`, `/plan`, `/implement`, `/review`, `/heal`, `/cycle`, `/baseline`, `/triage`.
+- `yarn agents:restore` re-attaches every block after a regeneration, and is idempotent.
+- `yarn agents:check` fails if an agent lost its block or it drifted from `.claude/agent-rules/`,
+  and if a `SKILL.md` lost the project section that identifies it. It runs in `static-checks`, so a
+  forgotten restore fails the gate instead of shipping an agent stripped of this repo's conventions.
+- Anything that must survive regeneration belongs **below** the divider. A correction written above
+  it is overwritten by the next `init-agents`, so state it below as an override instead.
+
+What `init-agents` writes, and how to recover `.mcp.json`: [`docs/agents.md`](docs/agents.md).
+
+Slash commands in `.claude/commands/` invoke them: `/coverage`, `/plan`, `/implement`, `/review`, `/heal`, `/cycle`, `/baseline`, `/triage`, `/correct`, `/health`.
 
 ## CI/CD
 

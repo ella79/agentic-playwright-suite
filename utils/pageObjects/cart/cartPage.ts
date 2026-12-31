@@ -47,26 +47,6 @@ export class CartPage extends BaseAppPage {
     return this.cartRows.filter({ hasText: productName });
   }
 
-  /**
-   * The quantity cell is the only one holding a control: the site renders the
-   * number as a disabled button, which is what tells it apart from the price
-   * and total cells. Verified live.
-   */
-  getRowQuantity(productName: string): Locator {
-    return this.getRow(productName)
-      .getByRole("cell")
-      .filter({ has: this.page.getByRole("button") });
-  }
-
-  /**
-   * CSS: the row holds three paragraphs, price, quantity and total, none of
-   * them named, so `getByRole("paragraph")` cannot pick this one out. Verified
-   * live.
-   */
-  getRowTotal(productName: string): Locator {
-    return this.getRow(productName).locator(".cart_total_price");
-  }
-
   async removeProduct(productName: string): Promise<void> {
     // Icon-only delete control with no accessible name.
     await this.getRow(productName).locator(".cart_quantity_delete").click();
@@ -74,8 +54,7 @@ export class CartPage extends BaseAppPage {
 
   async proceedToCheckout(): Promise<void> {
     await this.proceedToCheckoutButton.click();
-    // waitForURL waits for the load event, not only the new URL. A capture
-    // measured before checkout.css lands comes out 30px short (VR-28).
+    // waitForURL waits for the load event, so checkout's stylesheet has landed.
     await this.page.waitForURL(new RegExp(`${url.checkout}$`));
   }
 

@@ -2,7 +2,7 @@
 name: playwright-visual-regression
 description: Create and maintain visual regression tests, what to screenshot, how to stabilize state first, threshold selection, masking third-party noise, and baseline management. Use when adding VR coverage or diagnosing a flaky screenshot.
 paths:
-  - vr-tests/**
+  - tests/vr/**
   - specs/vr-test-plans/**
 ---
 
@@ -17,8 +17,8 @@ cries wolf gets ignored, which is worse than having none.
 
 | Path                                    | Purpose                                               |
 | --------------------------------------- | ----------------------------------------------------- |
-| `vr-tests/`                             | VR spec files, one per feature area                   |
-| `vr-tests/<name>.vr.spec.ts-snapshots/` | Baseline PNGs, created by Playwright next to the spec |
+| `tests/vr/`                             | VR spec files, one per feature area                   |
+| `tests/vr/<name>.vr.spec.ts-snapshots/` | Baseline PNGs, created by Playwright next to the spec |
 | `specs/vr-test-plans/`                  | VR test plans                                         |
 
 | Item       | Pattern              | Example                     |
@@ -54,7 +54,7 @@ and do persist, which is the opposite of what most people assume.
 | `animations`                | `disabled`, also global                           |
 | Viewport                    | 1920x1080                                         |
 | Project                     | `visual-regression`, Chromium only                |
-| Baselines                   | `vr-tests/<area>.vr.spec.ts-snapshots/`, Linux    |
+| Baselines                   | `tests/vr/<area>.vr.spec.ts-snapshots/`, Linux    |
 
 ## Spec Structure
 
@@ -129,6 +129,10 @@ await expect(productsPage.firstProductCard).toHaveScreenshot(
 3. Scroll into view if the element lazy-loads.
 4. Reach the target state through the page object.
 5. Capture.
+
+A precondition the capture does not show, such as an account that must already exist, is reached
+through a client fixture (`accountApi`) rather than the form, and named in the plan's Notes, as
+VR-16 does.
 
 `animations: "disabled"` is set globally in `playwright.config.ts`.
 
@@ -207,9 +211,9 @@ await expect(page).toHaveScreenshot("home-hero.png", {
 });
 ```
 
-The banner itself never renders: the shared fixture aborts `fundingchoicesmessages`, the host that
-serves it, so VR specs should never see it. If one appears in a diff, something is loading that
-should be blocked, not a missing dismiss step.
+The banner itself never renders: the shared fixture aborts every host outside the product's
+allowlist, the banner's included, and removes the empty consent container that can still appear. If
+one shows in a diff, something is loading that should be blocked, not a missing dismiss step.
 
 ## Baseline Management
 

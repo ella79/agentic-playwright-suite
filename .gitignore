@@ -12,8 +12,8 @@ allure-report/
 
 # Baselines must match the CI rendering platform. Locally generated ones are
 # for iteration only and are never the reference.
-vr-tests/**/*-win32.png
-vr-tests/**/*-darwin.png
+tests/vr/**/*-win32.png
+tests/vr/**/*-darwin.png
 .env
 .DS_Store
 

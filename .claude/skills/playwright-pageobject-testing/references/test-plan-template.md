@@ -1,7 +1,7 @@
 # Functional test plan template
 
 Every plan in `specs/test-plans/` uses this shape. A plan written in any other shape is rejected:
-five plans already exist and a sixth in a different form makes the set unreadable.
+the suite is read as a set, and one plan in a different form makes the set unreadable.
 
 ```markdown
 # <Area> Test Plan
@@ -12,7 +12,7 @@ five plans already exist and a sixth in a different form makes the set unreadabl
 | ----------- | -------------------------------------------- |
 | Page URL    | `/<route>`                                   |
 | Page Title  | The page's real `<title>`, read from the app |
-| Spec File   | `tests/<area>/<area>.spec.ts`                |
+| Spec File   | `tests/e2e/<area>/<area>.spec.ts`            |
 | Page Object | `utils/pageObjects/<area>/<name>Page.ts`     |
 
 ## Scope
@@ -35,7 +35,8 @@ Seed: `specs/seed.spec.ts`
 ## Locator Notes
 
 Only where the DOM forced a decision: an anchor without `href`, a control with no accessible name,
-a duplicated label. Each note says what was chosen and why.
+a duplicated label. Each note says what was chosen and why. A case that checks against an endpoint
+or reaches a state through one names the endpoint and the client method here.
 
 ## Out of Scope
 
@@ -55,8 +56,9 @@ What this plan deliberately leaves out, with the reason.
   `<ID>: <Name>`, so the cell holds exactly the text that follows the ID prefix, character for
   character. Whichever is written first, the other copies it: the plan and the spec hold one string
   in two places, and a name reworded in either one breaks the link this column exists to create.
-- A name reads as the outcome, in lower case, the way the test title does:
-  `the quantity set before adding is the quantity in the cart`. It is not a restatement of the
+- A name reads as the outcome, the way the test title does, in Sentence case: the first letter
+  capitalised, the rest as a sentence would read —
+  `The quantity set before adding is the quantity in the cart`. It is not a restatement of the
   `Scenario` cell, and it is not a title-cased label.
 - `Type` is one of `happy`, `edge`, `error`. Every area carries at least one non-happy case.
 - IDs are assigned in sequence, `TC-01` upward, taking the next number after the highest the suite

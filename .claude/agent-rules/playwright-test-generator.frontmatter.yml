@@ -1,0 +1,5 @@
+description: Implements one planned test case as Playwright code, driving the live page through MCP to confirm every locator before it writes the spec. Takes the suite name, the case title, the target file and the plan's seed path. Use for a case that an existing plan already specifies; not for deciding what to cover, not for a plan, and not for repairing a failing test — it holds no shell and cannot run the static checks.
+skills:
+  - playwright-pageobject-testing
+  - playwright-visual-regression
+  - playwright-mcp

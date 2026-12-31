@@ -1,6 +1,6 @@
 # The Agent Workflow
 
-`.claude/` holds five agents, three skills, two MCP server registrations and the slash commands that
+`.claude/` holds five agents, four skills, two MCP server registrations and the slash commands that
 connect them. They were used to build and audit this suite, not written as decoration.
 
 Planner, generator and healer are generated rather than hand written. `npx playwright init-agents
@@ -9,6 +9,35 @@ tool names and call protocol of its authoring MCP server. Each then gains a proj
 because the official definitions know nothing about this codebase: the generator's own example
 writes `page.click(...)` directly, which this repository does not allow. Manager and reviewer are hand
 written, since the official set has no equivalent.
+
+That project rules section is the part a regeneration destroys, so it does not live only in the
+agent file. Each one is kept in `.claude/agent-rules/<agent>.md` and re-attached by
+`yarn agents:restore`, which is idempotent; `yarn agents:check` fails when an agent has lost its
+block or the block has drifted from the canonical file. The check runs in `static-checks`, so a
+forgotten restore fails the pipeline instead of shipping an agent stripped of this repository's
+conventions. Anything that must survive belongs **below** the `# Project rules for this repository`
+divider: a correction written above it is overwritten by the next `init-agents`.
+
+What `init-agents --loop=claude` writes, read from `playwright/lib/agents/generateAgents.js` rather
+than inferred: `.claude/agents/<agent>.md` and **`.mcp.json`**, both unconditionally; `specs/README.md`
+and the seed file only when they are absent. It never writes `.claude/skills/`, so the four skills
+here are untouched by it. `.mcp.json` is the one file nothing can restore, which is why
+`yarn agents:check` also asserts both servers are still configured and tells you to run
+`git checkout -- .mcp.json`.
+
+One entry in the healer's generated tool list, `MultiEdit`, names a tool Claude Code no longer
+documents: it appears nowhere in the subagent reference or the tool reference. It comes from
+Playwright's own generator — `generateAgents.js` emits `["edit", ["Edit", "MultiEdit", "Write"]]` —
+so deleting it by hand returns it at the next regeneration. A tool name that does not resolve is
+dropped, and the agent still launches as long as something in the list does, so the healer keeps
+`Edit` and `Write` and loses nothing. The repository leaves it rather than pinning the whole tool
+list in frontmatter, which would freeze the list and withhold tools a later Playwright adds.
+
+A separate `npx playwright init-skills` does write into `.claude/skills/<name>`, but only for the
+three skills Playwright ships (`playwright-cli`, `playwright-component-testing`,
+`playwright-trace`). None of those names collides with the four here, so it adds directories rather
+than overwriting any. The marker assertions in `yarn agents:check` cover the day a future version
+ships a name that does collide.
 
 | Agent                       | Responsibility                            | Source        |
 | --------------------------- | ----------------------------------------- | ------------- |
@@ -28,6 +57,8 @@ written, since the official set has no equivalent.
 | `/cycle <area>`     | The manager runs the whole loop                                             |
 | `/baseline [case]`  | The manager triages a failing visual case before any baseline changes       |
 | `/triage [run]`     | The manager separates an infrastructure failure from a test failure         |
+| `/correct <case>`   | The manager corrects or retires a case that is wrong or obsolete            |
+| `/health [suite]`   | The manager reads pass rate, flaky rate and repeat offenders per suite      |
 
 Two MCP servers are registered in `.mcp.json`. `playwright-test`
 (`npx playwright run-test-mcp-server`) is the authoring server the generated agents use. It reads
@@ -54,7 +85,9 @@ something narrower than it received.
 
 1. **Explore.** The planner opens the application through MCP and reads the accessibility tree, so
    the locators that end up in code were seen rather than guessed.
-2. **Plan.** It writes the area's plan into `specs/test-plans/`, with the cases, the states worth
+2. **Plan.** It explores, then saves the plan through `planner_save_plan` into
+   `specs/test-plans/`, `specs/vr-test-plans/` or `specs/api-test-plans/`, by suite; it holds no
+   `Write`. The plan carries the cases, the states worth
    covering, and an explicit list of what it is leaving out.
 3. **Implement one case.** The generator takes a single case from that plan, walks it in the
    browser, and writes the spec, whose `// spec:` header points back at the plan that justifies it.
@@ -66,8 +99,24 @@ something narrower than it received.
 6. **Heal.** If a case fails, the healer establishes the cause before changing anything, then
    classifies it under the policy in the [README](../README.md#when-a-test-goes-flaky).
 
+**The API suite runs the same chain, reaching for different things.** The contract the application
+publishes is itself a page, at `/api_list`, so step 1 explores it the way it explores any other and
+step 2 writes the plan from what it found. In step 3 the generator skips `generator_setup_page`,
+which has no page to set up, and proves the case by fetching the endpoint through `browser_evaluate`
+on the same origin -- a response it watched arrive, as a locator is one it saw in a snapshot. Step 4
+puts the call in a client under `utils/apiClients/` rather than a page object. The reviewer audits
+the result against the API items of its checklist, and the healer's `test_run` takes the `api`
+project like any other. Same agents, same order, one artefact swapped at each end.
+
 The manager runs that chain for one area and decides which area is next. Its
 workflows cover the cases a suite actually meets: a coverage request, a new
-functional or visual case, a failing baseline, a red pipeline, an existing case that is wrong, a
-plan implemented only in part, and a health check. Skills are not chosen by the agents: they are the
-standards each step is measured against.
+functional, visual or API case, a failing baseline, a red pipeline, an existing case that is wrong, a
+plan implemented only in part, and a health check.
+
+Three of the four skills are standards rather than steps: they load from the `paths` they declare,
+so the agent does not choose them and they are what each step is measured against. The fourth,
+`playwright-api-contract`, is a check instead of a standard. It compares the API suite against the
+list the application publishes at `/api_list` — which endpoints exist, what each answers, what the
+suite covers — so a new endpoint, a changed status code and a withdrawn one are found by comparison
+rather than when a test eventually fails. It decides _what_ the API suite should cover; the
+page-object skill decides _how_ each case is written.

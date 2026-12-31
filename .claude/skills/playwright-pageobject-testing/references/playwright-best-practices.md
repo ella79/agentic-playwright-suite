@@ -22,7 +22,8 @@ message rendering. Never that a class was added or a handler ran.
 > "Only test what you control. Don't try to test links to external sites or third party servers
 > that you do not control."
 
-This is why the shared fixture aborts advertising, analytics and consent hosts at the route level.
+This is why the shared fixture allows only the product's own hosts and aborts every other request,
+advertising, analytics and consent included, at the route level.
 None of it is the product under test, and asserting on it would mean a test that fails when someone
 else changes their code.
 
@@ -77,7 +78,10 @@ selectors in one place".
 
 Note what neither says: that a page object should be a fixture. Playwright's fixtures page shows a
 page object as one possible example, and its page object guide instantiates directly with `new`.
-This repository constructs them, and reserves fixtures for what fixtures are for.
+This repository goes further than both and delivers every page object as a fixture, named in the
+test signature; `new SomePage(page)` in a spec is a rejected anti-pattern. The reasoning is
+decision #2 in `docs/decisions.md`: construction per test repeats setup in every case and a
+describe-level `let` shares mutable state, and a fixture removes both.
 
 ## Fixtures
 
@@ -103,5 +107,7 @@ concurrency is budgeted rather than maximised. See `docs/pipeline.md`.
 ## Debugging
 
 The guidance is to use the VS Code extension locally and the trace viewer for CI failures. This
-repository records traces on first retry in CI and retains them on failure locally, and publishes
-the merged report so a trace is reachable from the dashboard rather than only from an artifact.
+repository retains a trace on every failed attempt, locally and in CI, and publishes the merged
+report so a trace is reachable from the dashboard rather than only from an artifact. The setting is
+`trace: "retain-on-failure"`, not `on-first-retry`: that one kept only the retry, so a test that
+failed and then passed lost the trace of the attempt that failed.

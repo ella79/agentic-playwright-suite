@@ -8,9 +8,9 @@ Shared conventions: [`README.md`](README.md). Seed: `specs/seed.spec.ts`.
 | ----------- | -------------------------------------------------------------------------------------------- |
 | Page URL    | `/login`, `/signup`                                                                          |
 | Page Title  | `Automation Exercise - Signup / Login`, `Automation Exercise - Signup`                       |
-| Spec File   | `vr-tests/signup.vr.spec.ts`                                                                 |
+| Spec File   | `tests/vr/signup.vr.spec.ts`                                                                 |
 | Page Object | `utils/pageObjects/authentication/loginPage.ts`, `accountInfoPage.ts`, `confirmationPage.ts` |
-| Baselines   | `vr-tests/signup.vr.spec.ts-snapshots/`                                                      |
+| Baselines   | `tests/vr/signup.vr.spec.ts-snapshots/`                                                      |
 
 ## Scope
 
@@ -33,6 +33,9 @@ rejected state, and the confirmation it ends on.
   box: the heading (`signupHeading`) is the form's sibling inside `.signup-form`, not its parent, so
   no single locator's own box covers both. Otherwise, every case uses the project default threshold
   and no mask.
+- VR-16 registers its already-existing account through `accountApi.createAccount()` with a fixed
+  literal email, not `uniqueAccount`, so the rejected field shows the same text on every capture,
+  and removes it with `accountApi.deleteAccount()` afterwards.
 
 ## Out of Scope
 

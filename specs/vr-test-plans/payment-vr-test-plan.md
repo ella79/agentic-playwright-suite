@@ -8,9 +8,9 @@ Shared conventions: [`README.md`](README.md). Seed: `specs/seed.spec.ts`.
 | ----------- | ------------------------------------------- |
 | Page URL    | `/payment`                                  |
 | Page Title  | `Automation Exercise - Payment`             |
-| Spec File   | `vr-tests/payment.vr.spec.ts`               |
+| Spec File   | `tests/vr/payment.vr.spec.ts`               |
 | Page Object | `utils/pageObjects/checkout/paymentPage.ts` |
-| Baselines   | `vr-tests/payment.vr.spec.ts-snapshots/`    |
+| Baselines   | `tests/vr/payment.vr.spec.ts-snapshots/`    |
 
 ## Scope
 

@@ -1,0 +1,31 @@
+{
+  "playwright-test-planner": {
+    "lines": [
+      {
+        "find": "  - Do not take screenshots unless absolutely necessary\n",
+        "replace": "  - Take a screenshot only when the question is about appearance, such as a visual plan\n",
+        "why": "playwright-mcp operates on structured data, so the restraint is about token cost and stands. A visual plan is the one question a snapshot cannot answer."
+      }
+    ],
+    "tools": { "remove": ["LS"], "add": [] }
+  },
+  "playwright-test-generator": {
+    "lines": [],
+    "tools": { "remove": ["LS"], "add": ["Edit", "Write"] }
+  },
+  "playwright-test-healer": {
+    "lines": [
+      {
+        "find": "- You will continue this process until the test runs successfully without any failures or errors.\n",
+        "replace": "",
+        "why": "Two attempts, then escalate. An unbounded loop is how a suite goes falsely green."
+      },
+      {
+        "find": "do the most reasonable thing possible to pass the test.",
+        "replace": "report what you ruled out.",
+        "why": "Keeps the valid half of the line, drops the licence to make a test pass by any means."
+      }
+    ],
+    "tools": { "remove": ["LS", "MultiEdit", "Write"], "add": [] }
+  }
+}

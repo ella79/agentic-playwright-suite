@@ -1,20 +1,20 @@
 # Visual Regression Plans
 
-One plan per area, matching the spec files in `vr-tests/` and, area for area, the functional suite's
+One plan per area, matching the spec files in `tests/vr/` and, area for area, the functional suite's
 own folders in `tests/`. This file holds what applies to all of them, so the individual plans only
 carry what is specific to their area.
 
 | Plan                             | Spec file                            | Cases          |
 | -------------------------------- | ------------------------------------ | -------------- |
-| `home-vr-test-plan.md`           | `vr-tests/home.vr.spec.ts`           | VR-01 to VR-10 |
-| `login-vr-test-plan.md`          | `vr-tests/login.vr.spec.ts`          | VR-11 to VR-12 |
-| `signup-vr-test-plan.md`         | `vr-tests/signup.vr.spec.ts`         | VR-13 to VR-17 |
-| `products-vr-test-plan.md`       | `vr-tests/products.vr.spec.ts`       | VR-18 to VR-20 |
-| `product-detail-vr-test-plan.md` | `vr-tests/product-detail.vr.spec.ts` | VR-21 to VR-24 |
-| `cart-vr-test-plan.md`           | `vr-tests/cart.vr.spec.ts`           | VR-25 to VR-27 |
-| `checkout-vr-test-plan.md`       | `vr-tests/checkout.vr.spec.ts`       | VR-28 to VR-29 |
-| `payment-vr-test-plan.md`        | `vr-tests/payment.vr.spec.ts`        | VR-30 to VR-32 |
-| `confirmation-vr-test-plan.md`   | `vr-tests/confirmation.vr.spec.ts`   | VR-33          |
+| `home-vr-test-plan.md`           | `tests/vr/home.vr.spec.ts`           | VR-01 to VR-10 |
+| `login-vr-test-plan.md`          | `tests/vr/login.vr.spec.ts`          | VR-11 to VR-12 |
+| `signup-vr-test-plan.md`         | `tests/vr/signup.vr.spec.ts`         | VR-13 to VR-17 |
+| `products-vr-test-plan.md`       | `tests/vr/products.vr.spec.ts`       | VR-18 to VR-20 |
+| `product-detail-vr-test-plan.md` | `tests/vr/product-detail.vr.spec.ts` | VR-21 to VR-24 |
+| `cart-vr-test-plan.md`           | `tests/vr/cart.vr.spec.ts`           | VR-25 to VR-27 |
+| `checkout-vr-test-plan.md`       | `tests/vr/checkout.vr.spec.ts`       | VR-28 to VR-29 |
+| `payment-vr-test-plan.md`        | `tests/vr/payment.vr.spec.ts`        | VR-30 to VR-32 |
+| `confirmation-vr-test-plan.md`   | `tests/vr/confirmation.vr.spec.ts`   | VR-33          |
 
 Rewritten from scratch alongside the functional suite: every plan and spec above is new, matching the
 same nine areas (`home` through `confirmation`) rather than the previous `authentication`/`contact`
@@ -41,8 +41,8 @@ default carries an inline `// VR:` comment naming the reason.
 
 ## Noise Control
 
-Ad, analytics, and consent-management requests are aborted at the route level by the shared fixture,
-so none of it needs masking. This is why the visual suite imports the project fixture rather than
+The shared fixture allows only the product's own hosts and aborts every other request at the route
+level, ads, analytics and consent management included, so none of it needs masking. This is why the visual suite imports the project fixture rather than
 Playwright's bare `test`. No case currently uses `mask` either: every account-shaped value on screen
 comes from the fixed literal profile of `buildAccount()` in `utils/testData.ts`, which the shared
 account and the own accounts of decision #7 both use,

@@ -165,15 +165,9 @@ function runCheck(document, check, where) {
      parameter to filter the replay, so the two have to agree or a visitor
      presses WebKit and watches something else play.
 
-     Where the tree writes it has moved. It used to be the name of a branch
-     under the suite; it is now the suite's own name, because Allure's Overview
-     reads only the top level and was drawing both engines as one bar. Both
-     shapes are checked here, in one check rather than two, for the reason that
-     retired its predecessor: that one was filtered to a parent named "Functional
-     E2E", so once no parent is called that it would have matched nothing and
-     reported green for ever. A check that has quietly stopped inspecting
-     anything is worse than one that fails, because nobody goes looking for it.
-     This one names no parent and walks whatever is in front of it.
+     The tree may carry the engine as the suite's own name or as a branch under
+     it; both shapes are checked. The check names no parent and walks whatever
+     is in front of it, so it cannot silently match nothing.
 
      It deliberately does not insist that some suite record an engine somewhere.
      A suite can carry the engine only as a parameter, with nothing in the tree

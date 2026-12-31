@@ -86,9 +86,7 @@ export default defineConfig({
         ["json", { outputFile: "reports/results.json" }],
       ]
     : [
-        // Local reports are written per suite. Both suites used to share one
-        // folder, so running the visual suite overwrote the functional report
-        // and `test:e2e:report` opened the wrong one.
+        // One local report per suite, so one run never overwrites another's.
         ["html", { open: "never", outputFolder: `playwright-report${SUITE}` }],
         allureReporter,
         ["junit", { outputFile: `reports/junit/results${SUITE}.xml` }],
@@ -134,7 +132,7 @@ export default defineConfig({
     },
     {
       name: "e2e-chromium",
-      testDir: "./tests",
+      testDir: "./tests/e2e",
       dependencies: ["setup"],
       use: {
         ...devices["Desktop Chrome"],
@@ -148,7 +146,7 @@ export default defineConfig({
     // a second engine would double the baselines a human has to review.
     {
       name: "e2e-webkit",
-      testDir: "./tests",
+      testDir: "./tests/e2e",
       dependencies: ["setup"],
       use: {
         ...devices["Desktop Safari"],
@@ -173,7 +171,7 @@ export default defineConfig({
     },
     {
       name: "visual-regression",
-      testDir: "./vr-tests",
+      testDir: "./tests/vr",
       dependencies: ["setup"],
       use: {
         ...devices["Desktop Chrome"],
@@ -186,7 +184,7 @@ export default defineConfig({
     // throwaway account where one is needed.
     {
       name: "api",
-      testDir: "./api-tests",
+      testDir: "./tests/api",
     },
   ],
 });

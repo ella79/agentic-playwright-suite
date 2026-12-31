@@ -6,7 +6,7 @@
 | ------------ | -------------------------------------------- |
 | Page URL     | `/products`                                  |
 | Page Title   | `Automation Exercise - All Products`         |
-| Spec File    | `tests/products/products.spec.ts`            |
+| Spec File    | `tests/e2e/products/products.spec.ts`        |
 | Page Object  | `utils/pageObjects/products/productsPage.ts` |
 | Precondition | Login (shared account)                       |
 
@@ -39,8 +39,8 @@ Seed: `specs/seed.spec.ts`
   its stable `id`, not by content — verified live.
 - The category and brand sidebars render identical markup here and on the home page; TC-13 does not
   duplicate their assertion, which lives in `home-test-plan.md`.
-- TC-13 and TC-14 each cross-validate their card count against the matching `CatalogApiClient` call
-  (`getProductsList`, `searchProduct`) rather than asserting a hardcoded number, so the case does not
+- TC-13 and TC-14 each cross-validate their card count against the matching client call
+  (`catalogApi.getProductsList()`, `catalogApi.searchProduct()`) rather than asserting a hardcoded number, so the case does not
   need updating if the demo catalog's product count ever changes.
 
 ## Out of Scope

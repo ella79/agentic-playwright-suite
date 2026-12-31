@@ -10,7 +10,7 @@
     "editor.codeActionsOnSave": {
       "source.fixAll.eslint": "explicit"
     },
-    "eslint.validate": ["typescript"],
+    "eslint.validate": ["typescript", "javascript"],
     "typescript.tsdk": "node_modules/typescript/lib",
     "typescript.preferences.importModuleSpecifier": "relative",
     "files.eol": "\n",

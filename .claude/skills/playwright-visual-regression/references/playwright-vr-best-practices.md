@@ -45,13 +45,14 @@ hidden.
    it.
 8. **Screenshot names are kebab-case and prefixed with the feature**: `contact-success.png`,
    `cart-empty.png`. Playwright appends the project and platform itself, producing
-   `contact-success-vr-linux.png`.
+   `contact-success-visual-regression-linux.png`: the project is named `visual-regression`, and no
+   `snapshotPathTemplate` overrides it.
 9. **Reuse the page objects in `utils/pageObjects/`.** Never a VR-only page object class, never an
    inline locator in a `.vr.spec.ts`. A locator that only a capture needs still belongs in the shared
    class, like any other.
 10. **Keep VR cases about appearance.** Behavioural assertions belong in `tests/`. A VR case with
     five assertions is a functional test wearing a costume.
-11. **One VR spec per feature in `vr-tests/`, one plan per feature in `specs/vr-test-plans/`**, both
+11. **One VR spec per feature in `tests/vr/`, one plan per feature in `specs/vr-test-plans/`**, both
     on the same stem as the functional pair.
 12. **The functional pass comes first.** A feature's visual coverage is written against the page
     object its functional cases already built and proved.
@@ -59,7 +60,7 @@ hidden.
 ## Repository Validation Commands
 
 - One spec, before the suite:
-  - `yarn playwright test --project=vr vr-tests/<feature>.vr.spec.ts`
+  - `yarn test:vr tests/vr/<feature>.vr.spec.ts`
 - Full visual suite:
   - `yarn test:vr`
 - Headed, for watching what the case does:
@@ -72,8 +73,8 @@ hidden.
   - `yarn test:vr:report`
 
 Baselines are Chromium on Linux. A set written on this host is gitignored, because Playwright puts
-the platform in the filename and a Windows run produces `-vr-win32.png`, which is a different
-rendering platform. To add one missing baseline without rewriting the others, run the Linux image
+the platform in the filename and a Windows run produces `-visual-regression-win32.png`, which is a
+different rendering platform. To add one missing baseline without rewriting the others, run the Linux image
 with `--update-snapshots=missing`; `yarn docker:vr:update` rewrites all of them, which buries one
 intended change under the rest.
 

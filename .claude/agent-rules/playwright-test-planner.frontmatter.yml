@@ -1,0 +1,3 @@
+description: "Explores a feature area in the live application through MCP and writes or extends its test plan, functional or visual, with accessible names confirmed from the accessibility snapshot. Use before any case is implemented, and whenever a plan's claims need checking against the application. It is read-only on the repository: it saves the plan through its MCP server and writes no spec, no page object and no STATUS.md row."
+skills:
+  - playwright-mcp

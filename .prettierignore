@@ -6,7 +6,7 @@ test-results
 reports
 allure-results
 allure-report
-vr-tests/**/*-snapshots
+tests/vr/**/*-snapshots
 
 # VS Code parses this as JSONC; keeping it strict JSON avoids trailing commas.
 agentic-playwright-suite.code-workspace

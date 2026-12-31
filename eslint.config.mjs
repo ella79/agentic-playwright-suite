@@ -54,12 +54,7 @@ export default [
   {
     // Spec files only. Page objects legitimately use APIs that are
     // anti-patterns inside a test, such as scoping with first().
-    files: [
-      "tests/**/*.ts",
-      "vr-tests/**/*.ts",
-      "api-tests/**/*.ts",
-      "specs/**/*.ts",
-    ],
+    files: ["tests/**/*.ts", "specs/**/*.ts"],
     plugins: { playwright },
     rules: {
       ...playwright.configs["flat/recommended"].rules,

@@ -1,10 +1,8 @@
 ---
 name: playwright-pageobject-testing
-description: Coding standard for tests and page objects in this repository, locator priority, page object structure, fixtures, assertions, and the anti-patterns that get a change rejected. Use before writing or reviewing any test code.
+description: "Coding standard for tests, page objects and API clients in this repository: locator priority, page object structure, fixtures, assertions, the API spec and client shape, and the anti-patterns that get a change rejected. Use before writing or reviewing any functional, visual or API test code, and when deciding what an area still needs."
 paths:
   - tests/**
-  - vr-tests/**
-  - api-tests/**
   - utils/**
   - specs/test-plans/**
   - specs/api-test-plans/**
@@ -109,20 +107,20 @@ Rules:
 One stem names every artefact a feature owns. Each suite owns its plan and its spec; everything
 under `utils/` is shared by both.
 
-| Artefact         | Owner            | Path                                           | Shape                                                                                     |
-| ---------------- | ---------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Functional plan  | Functional suite | `specs/test-plans/<area>-test-plan.md`         | [references/test-plan-template.md](references/test-plan-template.md)                      |
-| Functional spec  | Functional suite | `tests/<area>/<name>.spec.ts`                  | Below, under Spec Structure                                                               |
-| Visual plan      | Visual suite     | `specs/vr-test-plans/<area>-vr-test-plan.md`   | The visual skill                                                                          |
-| Visual spec      | Visual suite     | `vr-tests/<area>.vr.spec.ts`                   | The visual skill                                                                          |
-| Baselines        | Visual suite     | Next to the visual spec                        | Chromium on Linux                                                                         |
-| API plan         | API suite        | `specs/api-test-plans/<area>-api-test-plan.md` | Same shape as a functional plan, `Method + Endpoint` in place of `Page URL`/`Page Object` |
-| API spec         | API suite        | `api-tests/<area>.api.spec.ts`                 | No `page`, no `setup` dependency — the `request` fixture only                             |
-| API client       | API suite        | `utils/apiClients/<area>ApiClient.ts`          | One class per resource area, wraps `request`, mirrors a page object's shape               |
-| Page object      | **Both**         | `utils/pageObjects/<area>/<name>Page.ts`       | Above, under Page Object Structure                                                        |
-| Component object | **Both**         | `utils/pageObjects/shared/<name>Modal.ts`      | Root-scoped, `BaseComponentPage`                                                          |
-| Fixture          | **Both**         | `utils/fixtures/testFixtures.ts`               | One per page object                                                                       |
-| Status           | Both             | `specs/STATUS.md`                              | Counts, findings, open decisions                                                          |
+| Artefact         | Owner            | Path                                           | Shape                                                                       |
+| ---------------- | ---------------- | ---------------------------------------------- | --------------------------------------------------------------------------- |
+| Functional plan  | Functional suite | `specs/test-plans/<area>-test-plan.md`         | [references/test-plan-template.md](references/test-plan-template.md)        |
+| Functional spec  | Functional suite | `tests/e2e/<area>/<name>.spec.ts`              | Below, under Spec Structure                                                 |
+| Visual plan      | Visual suite     | `specs/vr-test-plans/<area>-vr-test-plan.md`   | The visual skill                                                            |
+| Visual spec      | Visual suite     | `tests/vr/<area>.vr.spec.ts`                   | The visual skill                                                            |
+| Baselines        | Visual suite     | Next to the visual spec                        | Chromium on Linux                                                           |
+| API plan         | API suite        | `specs/api-test-plans/<area>-api-test-plan.md` | [references/api-plan-template.md](references/api-plan-template.md)          |
+| API spec         | API suite        | `tests/api/<area>.api.spec.ts`                 | No `page`, no `setup` dependency — client fixtures, `request` for raw HTTP  |
+| API client       | **All three**    | `utils/apiClients/<area>ApiClient.ts`          | One class per resource area, wraps `request`, mirrors a page object's shape |
+| Page object      | **Both**         | `utils/pageObjects/<area>/<name>Page.ts`       | Above, under Page Object Structure                                          |
+| Component object | **Both**         | `utils/pageObjects/shared/<name>Modal.ts`      | Root-scoped, `BaseComponentPage`                                            |
+| Fixture          | **Both**         | `utils/fixtures/testFixtures.ts`               | One per page object                                                         |
+| Status           | Both             | `specs/STATUS.md`                              | Counts, findings, open decisions                                            |
 
 The file is camelCase, the class PascalCase with the same stem: `cartPage.ts` exports `CartPage`. A
 modal one area uses may live in that area's folder; `shared/` is for the ones two areas reach.
@@ -182,13 +180,15 @@ added product`, not `TC-05: Test cart`. Sentence case: the first letter capitali
 
 Everything a test needs arrives through `utils/fixtures/testFixtures.ts`.
 
-| Fixture                              | Provides                                                                                                             |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `homePage`, `cartPage`, and the rest | One page object per surface, built for the tests that name it                                                        |
-| `uniqueAccount`                      | A throwaway account created through the API, signed in through the login form, deleted through the API afterwards    |
-| `page`                               | Playwright's page with ad, analytics and consent hosts aborted; in the cart specs, signed into an account of its own |
-| `guestPage`                          | A signed-out page with the same blocking as `page`, for a case that compares a guest with the signed-in visitor      |
-| `request`                            | Playwright's own API request context, base-URL'd the same as `page` — API specs only                                 |
+| Fixture                                                    | Provides                                                                                                                        |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `homePage`, `cartPage`, and the rest                       | One page object per surface, built for the tests that name it                                                                   |
+| `uniqueAccount`                                            | A throwaway account created through the API, signed in through the login form, deleted through the API afterwards               |
+| `page`                                                     | Playwright's page with every host outside the product's allowlist aborted; in the cart specs, signed into an account of its own |
+| `guestPage`                                                | A signed-out page with the same blocking as `page`, for a case that compares a guest with the signed-in visitor                 |
+| `guestHomePage`, `guestCartPage`, `guestProductDetailPage` | The same page objects built on `guestPage`, for that case's guest half                                                          |
+| `accountApi`, `catalogApi`                                 | One API client per resource area, built on `request`, for any suite                                                             |
+| `request`                                                  | Playwright's own API request context, base-URL'd the same as `page` — only for a case that sends raw HTTP itself                |
 
 A new page object gets a fixture in the same commit that adds the class. Fixtures are on demand, so
 an unused one costs nothing.
@@ -214,24 +214,25 @@ test.use({ storageState: { cookies: [], origins: [] } });
 
 at the top of the file. A case that needs _both_ identities at once — comparing what a guest sees
 against what a signed-in visitor sees, in one test — cannot use `test.use()` for that, since it sets
-the one context the whole test runs in; instead it takes the `guestPage` fixture:
+the one context the whole test runs in; instead it takes the guest page object fixtures, built on
+`guestPage`:
 
 ```typescript
-test("TC-02: ...", async ({ homePage, guestPage }) => {
-  const guestHome = new HomePage(guestPage);
-  // ...assert against homePage and guestHome
+test("TC-02: ...", async ({ homePage, guestHomePage }) => {
+  // ...assert against homePage and guestHomePage
 });
 ```
 
-`uniqueAccount` still does its own registration and its own teardown; what changed is that it is no
-longer the only way to reach a signed-in state, only the way to reach a signed-in state that a test
-itself proves the creation of. A test that deletes its own account sets `account.deleted = true` so
-teardown does not try again.
+`uniqueAccount` does its own registration and its own teardown. It is the way to reach a signed-in
+state that a test itself proves the creation of; a case that only needs _some_ signed-in user
+inherits the shared session instead. A test that deletes its own account sets
+`account.deleted = true` so teardown does not try again.
 
 Every plan states which of the two its cases assume, in its Metadata table's `Precondition` row:
 `Login` for the shared signed-in default, `Guest` for a plan (or a single case inside one) that opts
 back out. `login-test-plan.md` and `signup-test-plan.md` are Guest for the whole file; `TC-02` in
-`home-test-plan.md` and `TC-19` in `cart-test-plan.md` take `guestPage` for their guest half. Everything else is Login.
+`home-test-plan.md`, `TC-19` in `cart-test-plan.md` and `VR-27` in `cart-vr-test-plan.md` take
+the guest page object fixtures for their guest half. Everything else is Login.
 
 The cart belongs to the account, so a case that changes it cannot share the shared account: the
 parallel CI jobs emptied each other's cart through it (decision #7 in `docs/decisions.md`). The
@@ -254,6 +255,10 @@ rest, and the data stays behind. The fixture's teardown runs either way.
   needs before it returns may live in the page object.
 - **Coverage or correction?** New coverage is the manager's decision; it needs a state verified
   missing live.
+- **None of the above?** Then this standard does not cover what you are about to do, and the answer is
+  not to decide it here. Say what the case needs, say which rule you looked for and did not find, and
+  stop. A structure invented to finish one case is a structure the next ten have to live with, and
+  undoing it costs a correction cycle. An open question costs a message.
 
 ## Assertions
 
@@ -261,6 +266,22 @@ rest, and the data stays behind. The fixture's teardown runs either way.
 - Assert observable outcomes, not implementation. `await expect(page).toHaveURL(url.checkout)` is a
   real assertion; checking that a click handler ran is not.
 - One scenario, one reason to fail. If a test needs five unrelated assertions it is two tests.
+- **A client is a fixture too, and `request` stays for raw HTTP.** `accountApi` and `catalogApi` are
+  declared in `testFixtures.ts` beside the page objects, built on `request` the way a page object is
+  built on `page`. A spec asks for the one it needs by name; no `new` belongs in a spec, for a client
+  any more than for a page object. `request` itself belongs in a signature only when the case calls
+  it directly, which here means a case asserting that an endpoint rejects a method the client does
+  not expose. Playwright's own guidance draws the line in the same place: the `request` fixture for
+  plain API work, a thin domain client where endpoint methods repeat across cases.
+- **The verdict belongs to the spec, the wait belongs to the page object.** A page object may use
+  `expect` on the state its own method promises -- `toHaveURL` after a navigation, `toHaveCount` after
+  a removal, `toBeVisible` on what a click reveals -- so the method does not return before the page
+  has caught up. Playwright's own page object example does exactly this, awaiting a heading after the
+  click that produces it. What a page object never holds is the assertion the case exists to make: if
+  removing the line would stop the test proving anything, it is in the wrong file.
+- **No literal a constant already names.** URLs come from `utils/url.ts`, account and form data from
+  `utils/testData.ts`. A URL written out in a spec or a page object survives one base-URL change and
+  no more, and data typed inline is data two cases can collide on.
 
 ## Nothing exists twice
 

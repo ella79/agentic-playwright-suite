@@ -85,12 +85,12 @@ the fix.
 ## Structure
 
 ```
-tests/        22 functional cases, one directory per feature area
-api-tests/    19 API cases, no browser, no shared account
-vr-tests/     33 visual cases and their committed Linux baselines
+tests/e2e/    22 functional cases, one directory per feature area
+tests/api/    19 API cases, no browser, no shared account
+tests/vr/     33 visual cases and their committed Linux baselines
 specs/        Test plans, the status report, the agent seed
 utils/        Page objects, fixtures, test data, scripts
-.claude/      Five agents, three skills, slash commands
+.claude/      Five agents, four skills, slash commands, the agents' project rules
 env/docker/   Execution images for CI and local use
 ```
 

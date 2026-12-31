@@ -6,7 +6,7 @@
 | ------------ | -------------------------------------- |
 | Base Path    | `/api`                                 |
 | Client       | `utils/apiClients/accountApiClient.ts` |
-| Spec File    | `api-tests/account.api.spec.ts`        |
+| Spec File    | `tests/api/account.api.spec.ts`        |
 | Precondition | None — pure API, no browser session    |
 
 ## Scope
