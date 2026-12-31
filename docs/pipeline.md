@@ -53,13 +53,18 @@ request's latest successful run:
   them, and reusing only a first attempt keeps that suffix a constant downstream.
 
 A failed run is repeated the same way on both sides: re-run its failed jobs. Each artifact name ends
-in the attempt that produced it, so the attempt's own results are the ones `publish-dashboard` asks
-for, and the failed attempt's stay in the run to be read rather than being deleted or mistaken for
-the new ones. This was not always safe. `download-artifact` selects by name, with no attempt to
-select by, so while every attempt wrote the same name it had to choose between them -- and chose by
-highest id, which is not the latest attempt: on 2026-12-31 a `main` run published the failed first
-attempt's `e2e-chromium` results over the passing third's, and the dashboard's contract check caught
-it as a suite named `e2e-chromium` that should not exist. The suffix removes the choice.
+in the attempt that produced it, so `publish-dashboard` reads the attempt it ran in; without the
+suffix `download-artifact`, which selects by name and has nothing else to select by, chose between
+two attempts' artifacts by highest id -- not the latest attempt.
+
+A download given `pattern:` rather than `name:` names its output directory after the artifact, so a
+path built from an artifact name needs the attempt too: `json-reports/results-json-api-3`. Adding an
+artifact a later step reads by path means suffixing the path. Downloads given `name:` land in a
+`path:` of their own and are exempt, as are the blob reports, flattened by `merge-multiple: true`.
+
+Artifacts carry `retention-days: 30`, so both attempts' results stay readable for a month. That is
+why the suffix keeps both rather than `overwrite: true`, which deletes the failed attempt's as soon
+as the next uploads.
 
 ## Branch Protection
 
