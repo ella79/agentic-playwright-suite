@@ -49,14 +49,17 @@ request's latest successful run:
   `main`'s commit, with the report linking back to the run that produced them.
 - Anything else runs every suite here. A pull request that was not up to date merged onto a newer
   `main`, so its files differ. A pull request from a fork ran code nobody had merged yet. A run that
-  passed only after a re-run holds each re-run job's artifacts twice under one name, and
-  `download-artifact` picks by highest id, which is not always the latest attempt.
+  passed only after a re-run is not reused either: artifact names carry the attempt that produced
+  them, and reusing only a first attempt keeps that suffix a constant downstream.
 
-A failed run is repeated differently on each side. On a pull request, re-run its failed jobs: the
-cheapest option, and safe, since a run that needed a re-run is never reused, so `main` simply tests
-again after the merge. On `main`, start a new run with Run workflow on `main` instead, because
-`publish-dashboard` reads the run's own artifacts, and a partial re-run would leave the failed
-attempt's beside the new ones for it to pick from.
+A failed run is repeated the same way on both sides: re-run its failed jobs. Each artifact name ends
+in the attempt that produced it, so the attempt's own results are the ones `publish-dashboard` asks
+for, and the failed attempt's stay in the run to be read rather than being deleted or mistaken for
+the new ones. This was not always safe. `download-artifact` selects by name, with no attempt to
+select by, so while every attempt wrote the same name it had to choose between them -- and chose by
+highest id, which is not the latest attempt: on 2026-12-31 a `main` run published the failed first
+attempt's `e2e-chromium` results over the passing third's, and the dashboard's contract check caught
+it as a suite named `e2e-chromium` that should not exist. The suffix removes the choice.
 
 ## Branch Protection
 
