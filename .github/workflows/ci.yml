@@ -71,9 +71,10 @@ jobs:
           fi
           read -r run_id attempt <<< "$run"
 
-          # A re-run keeps each re-run job's artifacts twice under the same
-          # name, and download-artifact picks by highest id, which is not
-          # always the latest attempt. Only a first-attempt run is reused.
+          # Artifact names carry the attempt that produced them, so reusing a
+          # run means knowing which attempt to ask for. Only a first-attempt run
+          # is reused, which keeps that a constant downstream instead of another
+          # API read in `publish-dashboard`.
           if [ "$attempt" != "1" ]; then
             echo "PR #$number run $run_id passed on attempt $attempt; testing here"
             exit 0
@@ -261,7 +262,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: allure-results-${{ matrix.project }}
+          name: allure-results-${{ matrix.project }}-${{ github.run_attempt }}
           path: allure-results
           retention-days: 30
 
@@ -271,7 +272,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: blob-report-${{ matrix.project }}
+          name: blob-report-${{ matrix.project }}-${{ github.run_attempt }}
           path: blob-report
           retention-days: 30
 
@@ -281,7 +282,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: results-json-${{ matrix.project }}
+          name: results-json-${{ matrix.project }}-${{ github.run_attempt }}
           path: reports/results.json
           retention-days: 30
 
@@ -337,7 +338,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: allure-results-vr
+          name: allure-results-vr-${{ github.run_attempt }}
           path: allure-results
           retention-days: 30
 
@@ -345,7 +346,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: blob-report-vr
+          name: blob-report-vr-${{ github.run_attempt }}
           path: blob-report
           retention-days: 30
 
@@ -353,7 +354,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: results-json-vr
+          name: results-json-vr-${{ github.run_attempt }}
           path: reports/results.json
           retention-days: 30
 
@@ -395,7 +396,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: allure-results-api
+          name: allure-results-api-${{ github.run_attempt }}
           path: allure-results
           retention-days: 30
 
@@ -405,7 +406,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: results-json-api
+          name: results-json-api-${{ github.run_attempt }}
           path: reports/results.json
           retention-days: 30
 
@@ -510,11 +511,20 @@ jobs:
         run: |
           prior="${{ needs.resolve-pr-run.outputs.prior_run_id }}"
           echo "run_id=${prior:-${{ github.run_id }}}" >> "$GITHUB_OUTPUT"
+          # Artifact names carry the attempt that produced them, so this has to
+          # resolve which attempt's results to read. A reused run is always a
+          # first attempt, since `resolve-pr-run` reuses no other; this run's
+          # own artifacts carry its own attempt.
+          if [ -n "$prior" ]; then
+            echo "attempt=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "attempt=${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Collect functional results
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: allure-results-e2e-chromium
+          name: allure-results-e2e-chromium-${{ steps.source.outputs.attempt }}
           path: results/functional
           run-id: ${{ steps.source.outputs.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -522,7 +532,7 @@ jobs:
       - name: Collect visual results
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: allure-results-vr
+          name: allure-results-vr-${{ steps.source.outputs.attempt }}
           path: results/visual
           run-id: ${{ steps.source.outputs.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -530,7 +540,7 @@ jobs:
       - name: Collect WebKit results
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: allure-results-e2e-webkit
+          name: allure-results-e2e-webkit-${{ steps.source.outputs.attempt }}
           path: results/webkit
           run-id: ${{ steps.source.outputs.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -538,7 +548,7 @@ jobs:
       - name: Collect API results
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: allure-results-api
+          name: allure-results-api-${{ steps.source.outputs.attempt }}
           path: results/api
           run-id: ${{ steps.source.outputs.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -636,7 +646,7 @@ jobs:
       - name: Collect JSON reports
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          pattern: results-json-*
+          pattern: results-json-*-${{ steps.source.outputs.attempt }}
           path: json-reports
           run-id: ${{ steps.source.outputs.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -670,7 +680,7 @@ jobs:
       - name: Collect blob reports
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          pattern: blob-report-*
+          pattern: blob-report-*-${{ steps.source.outputs.attempt }}
           path: all-blob-reports
           merge-multiple: true
           run-id: ${{ steps.source.outputs.run_id }}
