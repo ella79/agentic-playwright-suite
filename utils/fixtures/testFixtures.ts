@@ -22,11 +22,7 @@ export interface ActiveAccount extends TestAccount {
   deleted: boolean;
 }
 
-/**
- * Page objects reach a test as fixtures, the shape Playwright's fixtures
- * documentation recommends: built on demand for the tests that name them, so a
- * spec declares the surfaces it touches in its signature.
- */
+/** Page objects as fixtures, built only for the tests that name them. */
 interface PageObjects {
   homePage: HomePage;
   productsPage: ProductsPage;
@@ -60,18 +56,9 @@ const CART_SPECS = new Set([
 ]);
 
 /**
- * Everything the product itself needs to render: its own origin, plus the two
- * Google Fonts hosts its stylesheets reference. Everything else — ads,
- * analytics, consent management, the Maps embed on Contact Us, which no test
- * depends on — is third-party noise, verified against every host the site
- * actually requests across a full run of every page.
- *
- * An allowlist, not a blocklist of known-bad vendors: a blocklist can only
- * ever cover the hosts someone thought to name, and this one already missed
- * one live. Funding Choices' own dialog root has been seen built without
- * ever requesting `fundingchoicesmessages.google.com`, so naming that host
- * more precisely would not have closed the gap either — verified against a
- * real captured failure, not assumed.
+ * The hosts the product needs to render; every other request (ads, analytics,
+ * consent, Maps) is aborted. An allowlist, because a blocklist only covers the
+ * hosts someone thought to name.
  */
 const ALLOWED_HOSTS = new Set([
   "automationexercise.com",
@@ -92,31 +79,17 @@ function isAllowedRequest(rawUrl: string): boolean {
   return ALLOWED_HOSTS.has(requestUrl.hostname);
 }
 
-/**
- * The cart's AJAX write endpoints. Both are GETs that mutate the session cart,
- * so re-issuing one is safe: it sets the same quantity or removes the same row.
- */
+/** The cart's write endpoints: idempotent GETs, so re-sending one is safe. */
 const CART_WRITE_ENDPOINTS =
   /automationexercise\.com\/(add_to_cart|delete_cart)\//;
 
-/**
- * The budget for signing a throwaway account in through the form, separate
- * from the test's own. Playwright's documented route for a slow fixture: the
- * cases keep the default 30s to prove what they assert, and the precondition
- * no longer competes with them for it.
- */
+/** Budget for signing a throwaway account in, separate from the test's own 30s. */
 const PROVISIONING_TIMEOUT = 60_000;
 
 export const test = base.extend<Fixtures & { allureLabels: void }>({
-  /**
-   * Labels every result so the dashboard can group and filter it: the two
-   * suites separate, each area becomes its own branch, and a case links to the
-   * plan that justifies it. Automatic, because a label applied only where
-   * someone remembered is a label the report cannot rely on.
-   */
+  /** Labels every result with its suite, area and plan; automatic, so none is missed. */
   allureLabels: [
-    // The empty pattern is Playwright's own signature for a fixture that
-    // depends on nothing; naming a dependency here would force it to be built.
+    // `{}`: depends on no other fixture.
     async ({}, use, testInfo) => {
       await applyAllureLabels(testInfo);
       await use();
@@ -125,15 +98,8 @@ export const test = base.extend<Fixtures & { allureLabels: void }>({
   ],
 
   /**
-   * Provisioning is setup, not the case, so it gets a budget of its own rather
-   * than spending the test's. Playwright counts fixture setup against the test
-   * timeout by default, and this fixture signs a throwaway account in through
-   * the form for every cart spec: measured at 8.3-12.6s of the 30s budget in
-   * the chromium run of #163, where it left TC-21 with 21.7s to reach the
-   * payment page instead of 30, and the case timed out holding a click. A
-   * separate fixture timeout is Playwright's own answer to a slow fixture, and
-   * the number the case is judged by stays 30s, so one that is genuinely slow
-   * still fails.
+   * A hardened page; in the cart specs, signed into an account of its own.
+   * The sign-in is setup, so it runs on the provisioning budget, not the test's.
    */
   page: [
     async ({ page, request }, use, testInfo) => {
@@ -212,20 +178,11 @@ export const test = base.extend<Fixtures & { allureLabels: void }>({
         await removeAccount(accounts, account);
       }
     },
-    // Same reasoning as `page` above: the sign-in this performs is the
-    // precondition, and the cases that depend on it ran 18-25s of their 30s
-    // before reaching an assertion.
+    // The sign-in is setup, as in `page`.
     { timeout: PROVISIONING_TIMEOUT },
   ],
 
-  /**
-   * The two API clients, built on the `request` fixture the same way a page
-   * object is built on `page`. A spec that needs one asks for it by name
-   * instead of taking `request` and constructing it: the signature then states
-   * what the case actually uses, and `request` stays out of specs that never
-   * touch it for themselves. Both are stateless wrappers, so there is nothing
-   * to tear down.
-   */
+  /** API clients, built on `request` as page objects are on `page`; stateless. */
   accountApi: async ({ request }, use) => {
     await use(new AccountApiClient(request));
   },
@@ -253,9 +210,8 @@ async function hardenPage(page: Page): Promise<void> {
     (route) => route.abort(),
   );
 
-  // Google's consent dialog can cover the page: accept it when it renders, and
-  // remove the empty container it leaves, which still intercepts clicks, when
-  // its script is blocked.
+  // Accept the consent dialog, or remove its empty container, which still
+  // intercepts clicks.
   await page.addLocatorHandler(
     page.locator(".fc-consent-root"),
     async (root) => {
@@ -269,25 +225,10 @@ async function hardenPage(page: Page): Promise<void> {
   );
 
   /**
-   * The host answers HTTP 200 with "This website is under heavy load (queue
-   * full)" in place of the page it was asked for while it is shedding load, so
-   * `response.ok()` cannot see it and a case goes on to assert against an
-   * error page: 3 of the 4 failures in the WebKit run of 169, and why the
-   * suite failed a different case on every run while the assertions themselves
-   * were never wrong.
-   *
-   * A handler rather than a route: Playwright runs it before every
-   * actionability check and before every auto-waiting assertion, which is what
-   * reaches a listing arrived at by clicking, where no `goto` of ours runs.
-   * And `reload` is a real navigation, so the session the application
-   * establishes survives it — replacing the response instead, through
-   * `route.fulfill`, drops its `Set-Cookie` and breaks every case that signs
-   * in through the form.
-   *
-   * Playwright waits for the notice to be gone before letting the assertion
-   * continue, so a reload that lands on the real page ends the handler; a host
-   * that keeps shedding fails the case on its own timeout, which is the honest
-   * outcome.
+   * Under load the host answers 200 with a "heavy load" page instead of the
+   * real one; reload until it is gone, or let the case time out. A handler, not
+   * a route: it runs before every action and assertion, and a reload keeps the
+   * session cookie that `route.fulfill` would drop.
    */
   await page.addLocatorHandler(
     page.getByRole("heading", { name: /under heavy load/i }),
@@ -318,10 +259,7 @@ async function signInAsNewAccount(
   accounts: AccountApiClient,
   account: TestAccount,
 ): Promise<void> {
-  // No retry of its own: the client re-sends what the host sheds, so what
-  // arrives here is the application's own answer and a second retry around it
-  // would only re-ask a question already answered. A re-sent signup is why the
-  // account already existing counts as created here.
+  // "Already exists" counts as created: the client may have re-sent the signup.
   const created = await accounts.createAccount(account);
   const exists =
     created.responseCode === 400 && created.message.includes("already exists");
@@ -340,9 +278,7 @@ async function removeAccount(
   accounts: AccountApiClient,
   account: TestAccount,
 ): Promise<void> {
-  // No retry here either, for the reason the signup carries. A re-sent
-  // deletion answers 404 once the first one landed, which is the outcome this
-  // wants either way. The lookup below is what proves the account is gone.
+  // 404 counts as deleted: the client may have re-sent the deletion.
   const deleted = await accounts.deleteAccount(account.email, account.password);
 
   if (deleted.responseCode !== 200 && deleted.responseCode !== 404) {
@@ -351,10 +287,7 @@ async function removeAccount(
     );
   }
 
-  // The one retry left, and the only one here that is not about the host: it
-  // waits for the account to actually be gone, a state the application reaches
-  // on its own schedule. The client's own re-send sits under it and answers a
-  // different question, so neither stands in for the other.
+  // Wait until the lookup confirms the account is gone.
   await expect(async () => {
     const lookup = await accounts.getUserDetailByEmail(account.email);
     expect(lookup.responseCode).toBe(404);
