@@ -53,27 +53,18 @@ request's latest successful run:
   them, and reusing only a first attempt keeps that suffix a constant downstream.
 
 A failed run is repeated the same way on both sides: re-run its failed jobs. Each artifact name ends
-in the attempt that produced it, so the attempt's own results are the ones `publish-dashboard` asks
-for, and the failed attempt's stay in the run to be read rather than being deleted or mistaken for
-the new ones. This was not always safe. `download-artifact` selects by name, with no attempt to
-select by, so while every attempt wrote the same name it had to choose between them -- and chose by
-highest id, which is not the latest attempt: on 2026-12-31 a `main` run published the failed first
-attempt's `e2e-chromium` results over the passing third's, and the dashboard's contract check caught
-it as a suite named `e2e-chromium` that should not exist. The suffix removes the choice.
+in the attempt that produced it, so `publish-dashboard` reads the attempt it ran in; without the
+suffix `download-artifact`, which selects by name and has nothing else to select by, chose between
+two attempts' artifacts by highest id -- not the latest attempt.
 
-The suffix reaches further than the names, and the first attempt at it missed where. A download
-given `pattern:` rather than `name:`, and no `merge-multiple`, lays each artifact down in a
-directory called after the artifact -- so `json-reports/` holds `results-json-api-3`, not
-`results-json-api`. Any path built from an artifact name has to carry the attempt as well: the four
-`--suite` arguments to `build-metrics.mjs` did not, and the first `main` run after the change died
-on ENOENT. Adding an artifact that a later step reads by path means suffixing the path too. The
-downloads given `name:` are free of this, each landing in a `path:` of its own, and so are the blob
-reports, which `merge-multiple: true` flattens into one directory.
+A download given `pattern:` rather than `name:` names its output directory after the artifact, so a
+path built from an artifact name needs the attempt too: `json-reports/results-json-api-3`. Adding an
+artifact a later step reads by path means suffixing the path. Downloads given `name:` land in a
+`path:` of their own and are exempt, as are the blob reports, flattened by `merge-multiple: true`.
 
-Every artifact carries `retention-days: 30`, so a failed attempt's results are readable for a month
-and then go, the passing attempt's with them. That is the whole point of keeping both rather than
-overwriting: overwriting deletes the failed attempt the moment the next one uploads, which is well
-inside the hours when someone is still reading it.
+Artifacts carry `retention-days: 30`, so both attempts' results stay readable for a month. That is
+why the suffix keeps both rather than `overwrite: true`, which deletes the failed attempt's as soon
+as the next uploads.
 
 ## Branch Protection
 

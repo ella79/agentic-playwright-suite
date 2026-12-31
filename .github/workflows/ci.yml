@@ -71,10 +71,8 @@ jobs:
           fi
           read -r run_id attempt <<< "$run"
 
-          # Artifact names carry the attempt that produced them, so reusing a
-          # run means knowing which attempt to ask for. Only a first-attempt run
-          # is reused, which keeps that a constant downstream instead of another
-          # API read in `publish-dashboard`.
+          # Artifact names carry their attempt, so reuse has to know which one;
+          # only a first attempt is reused, which keeps that a constant.
           if [ "$attempt" != "1" ]; then
             echo "PR #$number run $run_id passed on attempt $attempt; testing here"
             exit 0
@@ -511,10 +509,8 @@ jobs:
         run: |
           prior="${{ needs.resolve-pr-run.outputs.prior_run_id }}"
           echo "run_id=${prior:-${{ github.run_id }}}" >> "$GITHUB_OUTPUT"
-          # Artifact names carry the attempt that produced them, so this has to
-          # resolve which attempt's results to read. A reused run is always a
-          # first attempt, since `resolve-pr-run` reuses no other; this run's
-          # own artifacts carry its own attempt.
+          # Which attempt's artifacts to read: a reused run is always a first
+          # attempt, this run's own carry its own.
           if [ -n "$prior" ]; then
             echo "attempt=1" >> "$GITHUB_OUTPUT"
           else

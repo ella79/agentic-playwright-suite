@@ -13,4 +13,4 @@ and is fixed in the workflow file; only a failing test step goes to the healer.
 
 Report: job, step, first error line, classification, and the fix you propose. Never re-run a job
 without a hypothesis for why the second attempt would differ. On a pull request, re-run the failed
-jobs; on `main`, start a new run with Run workflow instead (see `docs/pipeline.md`).
+jobs, on a pull request and on `main` alike (see `docs/pipeline.md`).
