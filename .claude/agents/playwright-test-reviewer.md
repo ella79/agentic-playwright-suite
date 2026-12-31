@@ -28,7 +28,8 @@ its defect, and assertions on what the response states rather than on how it was
 - [ ] `// spec:` header present and points at a plan that exists
 - [ ] `// seed:` header present, naming the seed spec (`specs/seed.spec.ts`)
 - [ ] Page objects and API clients taken as fixtures in the test signature: no `new SomePage(page)`
-      and no `new SomeApiClient(request)` in a spec. `request` in a signature only where the case
+      and no `new SomeApiClient(request)` in a spec; a page object built on `guestPage` is the one
+      allowed `new`. `request` in a signature only where the case
       calls it directly, such as one asserting a rejected method, no
       `let` at describe level assigned in `beforeEach`
 - [ ] Every page object used has a fixture in `utils/fixtures/testFixtures.ts`

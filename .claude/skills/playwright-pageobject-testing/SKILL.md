@@ -157,7 +157,8 @@ test.describe("Cart Page", () => {
 - Page objects arrive as fixtures, named in the test signature. Never `new SomePage(page)` in a
   spec, and never a `let po` assigned in `beforeEach`: the first repeats construction in every
   test, the second shares mutable state across them. Playwright's fixtures documentation is
-  explicit that fixtures replace both.
+  explicit that fixtures replace both. The one exception is a page object built on `guestPage`,
+  the second, signed-out page a case compares against: no fixture can name that page twice.
 - A `beforeEach` is for navigation shared by every case in the file, and it takes the page object
   as a fixture too.
 - Separate `test()` blocks for different scenarios or different page states. `test.step` for several
@@ -230,7 +231,8 @@ inherits the shared session instead. A test that deletes its own account sets
 Every plan states which of the two its cases assume, in its Metadata table's `Precondition` row:
 `Login` for the shared signed-in default, `Guest` for a plan (or a single case inside one) that opts
 back out. `login-test-plan.md` and `signup-test-plan.md` are Guest for the whole file; `TC-02` in
-`home-test-plan.md` and `TC-19` in `cart-test-plan.md` take `guestPage` for their guest half. Everything else is Login.
+`home-test-plan.md`, `TC-19` in `cart-test-plan.md` and `VR-27` in `cart-vr-test-plan.md` take
+`guestPage` for their guest half. Everything else is Login.
 
 The cart belongs to the account, so a case that changes it cannot share the shared account: the
 parallel CI jobs emptied each other's cart through it (decision #7 in `docs/decisions.md`). The

@@ -78,7 +78,8 @@ is built on it: an author checking their own structure is how a malformed plan r
 The generator then implements, in one delegation and in this order: the page object and its fixture
 where a locator is missing, then the case, one case at a time. You write no test code yourself, and
 you do not need to: it holds `Write` and `Edit` for exactly this. What you do check before approving
-its output is that nothing was created that already existed under another name.
+its output is that nothing was created that already existed under another name, and that every
+client call in the spec is one the plan names.
 
 Then the review loop, the static gate, the healer for the run, and `STATUS.md` last, from the numbers
 it reports.

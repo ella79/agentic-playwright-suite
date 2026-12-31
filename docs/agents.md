@@ -35,7 +35,7 @@ list in frontmatter, which would freeze the list and withhold tools a later Play
 
 A separate `npx playwright init-skills` does write into `.claude/skills/<name>`, but only for the
 three skills Playwright ships (`playwright-cli`, `playwright-component-testing`,
-`playwright-trace`). None of those names collides with the three here, so it adds directories rather
+`playwright-trace`). None of those names collides with the four here, so it adds directories rather
 than overwriting any. The marker assertions in `yarn agents:check` cover the day a future version
 ships a name that does collide.
 
@@ -85,9 +85,9 @@ something narrower than it received.
 
 1. **Explore.** The planner opens the application through MCP and reads the accessibility tree, so
    the locators that end up in code were seen rather than guessed.
-2. **Plan.** It explores and reports; `/plan` writes the file into `specs/test-plans/`, because the
-   planner holds no `Write` and a subagent's results return to the conversation that invoked it.
-   The plan carries the cases, the states worth
+2. **Plan.** It explores, then saves the plan through `planner_save_plan` into
+   `specs/test-plans/`, `specs/vr-test-plans/` or `specs/api-test-plans/`, by suite; it holds no
+   `Write`. The plan carries the cases, the states worth
    covering, and an explicit list of what it is leaving out.
 3. **Implement one case.** The generator takes a single case from that plan, walks it in the
    browser, and writes the spec, whose `// spec:` header points back at the plan that justifies it.

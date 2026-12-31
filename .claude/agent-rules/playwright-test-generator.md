@@ -84,6 +84,9 @@ user sees, the client only for the part no user performs -- and the screenshot o
 still the assertion. A pure API case is the other thing: no page at all, the response is the
 assertion.
 
+Where the plan names a client method for a precondition, reach it through that method, not the
+form. Call no client method the plan does not name; if one is missing, stop and say so.
+
 Either way the client comes from a fixture, `accountApi` or `catalogApi`, named in the signature like
 any page object. Never `new SomeApiClient(request)` in a spec. Take `request` itself only when the
 case calls it directly: a case proving an endpoint rejects a method the client does not expose needs

@@ -87,11 +87,7 @@ own, so it is kept in `.claude/agent-rules/<agent>.md` rather than retyped from 
 - Anything that must survive regeneration belongs **below** the divider. A correction written above
   it is overwritten by the next `init-agents`, so state it below as an override instead.
 
-What `init-agents --loop=claude` actually writes, from `playwright/lib/agents/generateAgents.js`:
-`.claude/agents/<agent>.md` and **`.mcp.json`**, both unconditionally; `specs/README.md` and the
-seed file only when they are absent. It never writes `.claude/skills/`, so the four skills here are
-safe. `.mcp.json` is the one file nothing can restore — recover it with
-`git checkout -- .mcp.json`, which `yarn agents:check` tells you to do if either server is gone.
+What `init-agents` writes, and how to recover `.mcp.json`: [`docs/agents.md`](docs/agents.md).
 
 Slash commands in `.claude/commands/` invoke them: `/coverage`, `/plan`, `/implement`, `/review`, `/heal`, `/cycle`, `/baseline`, `/triage`, `/correct`, `/health`.
 

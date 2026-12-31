@@ -79,7 +79,8 @@ selectors in one place".
 Note what neither says: that a page object should be a fixture. Playwright's fixtures page shows a
 page object as one possible example, and its page object guide instantiates directly with `new`.
 This repository goes further than both and delivers every page object as a fixture, named in the
-test signature; `new SomePage(page)` in a spec is a rejected anti-pattern. The reasoning is
+test signature; `new SomePage(page)` in a spec is a rejected anti-pattern, except on the
+`guestPage` a case compares against. The reasoning is
 decision #2 in `docs/decisions.md`: construction per test repeats setup in every case and a
 describe-level `let` shares mutable state, and a fixture removes both.
 

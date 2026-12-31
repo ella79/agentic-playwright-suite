@@ -95,10 +95,9 @@ at all — and saves the result as `storageState`. Every functional and visual p
 and starts already signed in, so a case that only needs "some logged-in user" as a precondition never
 pays for a signup it has no reason to prove. `login.spec.ts` and `signup.spec.ts` opt back out with
 `test.use({ storageState: { cookies: [], origins: [] } })` at the top of the file; `home.spec.ts`'s
-TC-02 and `cart.spec.ts`'s TC-19 take the `guestPage` fixture instead, a signed-out page with the
-same third-party blocking, since
-those two compare a guest and a signed-in visitor within one case rather than running the whole case
-as one or the other.
+TC-02, `cart.spec.ts`'s TC-19 and `cart.vr.spec.ts`'s VR-27 take the `guestPage` fixture instead,
+a signed-out page with the same third-party blocking, since those three need a guest within one
+case rather than running the whole case as one or the other.
 
 Every plan states which of the two its cases assume, in its Metadata table's `Precondition` row:
 `Login` for the shared signed-in default, `Guest` for a plan (or a single case inside one) that opts
