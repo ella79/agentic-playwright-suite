@@ -56,6 +56,8 @@ its defect, and assertions on what the response states rather than on how it was
       `ID | Name | Type | Method + Endpoint | Scenario | Expected` for an API plan
 - [ ] `Name` is the case's test title, not a summary of the scenario: the spec titles the case
       `<ID>: <Name>`, and the plan's cell matches the text after that prefix character for character
+- [ ] Every client a functional or visual spec calls is named, with its method, in that plan's
+      Locator Notes (Notes for a visual plan)
 - [ ] `Type` is one of `happy`, `edge`, `error`, and at least one case is not happy
 - [ ] IDs continue the suite, none reused, none renumbered
 - [ ] No case duplicates one already covered in that suite, judged on the interaction it exercises

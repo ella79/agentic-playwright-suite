@@ -25,13 +25,14 @@ and the per-test verification cannot show what else it moved.
 Reproduce, then read the trace in `test-results/` or re-drive the flow live. Classify the failure
 before touching code:
 
-| Cause                               | Correct fix                                                          |
-| ----------------------------------- | -------------------------------------------------------------------- |
-| Application changed                 | Update the locator in the page object                                |
-| Test raced the UI                   | Condition-based wait or a proper web-first assertion                 |
-| State left behind by another test   | Fix the fixture, not the assertion                                   |
-| Third-party noise                   | Handle it in the fixture or base page, not per test                  |
-| The application is genuinely broken | Do not fix the test. `test.fixme()` naming the defect, and report it |
+| Cause                               | Correct fix                                                                                                    |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Application changed                 | Update the locator in the page object                                                                          |
+| Test raced the UI                   | Condition-based wait or a proper web-first assertion                                                           |
+| State left behind by another test   | Fix the fixture, not the assertion                                                                             |
+| Third-party noise                   | Handle it in the fixture or base page, not per test                                                            |
+| The application is genuinely broken | Do not fix the test. `test.fixme()` naming the defect, and report it                                           |
+| A mixed case fails at its API step  | Run that endpoint's case in `tests/api/` first: red there is the endpoint, green is the page or the comparison |
 
 ## A visual failure is not yours to repair
 

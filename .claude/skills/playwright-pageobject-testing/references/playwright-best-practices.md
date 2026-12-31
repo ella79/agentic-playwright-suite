@@ -22,7 +22,8 @@ message rendering. Never that a class was added or a handler ran.
 > "Only test what you control. Don't try to test links to external sites or third party servers
 > that you do not control."
 
-This is why the shared fixture aborts advertising, analytics and consent hosts at the route level.
+This is why the shared fixture allows only the product's own hosts and aborts every other request,
+advertising, analytics and consent included, at the route level.
 None of it is the product under test, and asserting on it would mean a test that fails when someone
 else changes their code.
 

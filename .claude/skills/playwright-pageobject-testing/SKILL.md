@@ -115,7 +115,7 @@ under `utils/` is shared by both.
 | Visual spec      | Visual suite     | `tests/vr/<area>.vr.spec.ts`                   | The visual skill                                                            |
 | Baselines        | Visual suite     | Next to the visual spec                        | Chromium on Linux                                                           |
 | API plan         | API suite        | `specs/api-test-plans/<area>-api-test-plan.md` | [references/api-plan-template.md](references/api-plan-template.md)          |
-| API spec         | API suite        | `tests/api/<area>.api.spec.ts`                 | No `page`, no `setup` dependency — the `request` fixture only               |
+| API spec         | API suite        | `tests/api/<area>.api.spec.ts`                 | No `page`, no `setup` dependency — client fixtures, `request` for raw HTTP  |
 | API client       | **All three**    | `utils/apiClients/<area>ApiClient.ts`          | One class per resource area, wraps `request`, mirrors a page object's shape |
 | Page object      | **Both**         | `utils/pageObjects/<area>/<name>Page.ts`       | Above, under Page Object Structure                                          |
 | Component object | **Both**         | `utils/pageObjects/shared/<name>Modal.ts`      | Root-scoped, `BaseComponentPage`                                            |
@@ -180,13 +180,14 @@ added product`, not `TC-05: Test cart`. Sentence case: the first letter capitali
 
 Everything a test needs arrives through `utils/fixtures/testFixtures.ts`.
 
-| Fixture                              | Provides                                                                                                             |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `homePage`, `cartPage`, and the rest | One page object per surface, built for the tests that name it                                                        |
-| `uniqueAccount`                      | A throwaway account created through the API, signed in through the login form, deleted through the API afterwards    |
-| `page`                               | Playwright's page with ad, analytics and consent hosts aborted; in the cart specs, signed into an account of its own |
-| `guestPage`                          | A signed-out page with the same blocking as `page`, for a case that compares a guest with the signed-in visitor      |
-| `request`                            | Playwright's own API request context, base-URL'd the same as `page` — API specs only                                 |
+| Fixture                              | Provides                                                                                                                        |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `homePage`, `cartPage`, and the rest | One page object per surface, built for the tests that name it                                                                   |
+| `uniqueAccount`                      | A throwaway account created through the API, signed in through the login form, deleted through the API afterwards               |
+| `page`                               | Playwright's page with every host outside the product's allowlist aborted; in the cart specs, signed into an account of its own |
+| `guestPage`                          | A signed-out page with the same blocking as `page`, for a case that compares a guest with the signed-in visitor                 |
+| `accountApi`, `catalogApi`           | One API client per resource area, built on `request`, for any suite                                                             |
+| `request`                            | Playwright's own API request context, base-URL'd the same as `page` — only for a case that sends raw HTTP itself                |
 
 A new page object gets a fixture in the same commit that adds the class. Fixtures are on demand, so
 an unused one costs nothing.

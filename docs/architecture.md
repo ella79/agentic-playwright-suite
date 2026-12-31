@@ -115,21 +115,28 @@ through the shared account every case in `cart`, `checkout`, `payment` and `conf
 and visual, shared one cart, and the parallel CI jobs emptied it under each other (decision #7). The
 `page` fixture recognises those 8 spec files and, for each of their cases, creates an account through
 the API, signs into it through the login form, and deletes it through the API afterwards, confirming
-the deletion. The specs are unchanged: `cartPage.clearCart()` still runs first and now finds the cart
+the deletion. That sign-in is setup, so the fixture takes its own larger timeout (`PROVISIONING_TIMEOUT`, 60s),
+as `uniqueAccount` does, and the test timeout stays at Playwright's default 30s: the fixture timeout
+option Playwright documents for a slow fixture. The specs are unchanged: `cartPage.clearCart()` still runs first and now finds the cart
 empty. Every other case stays on the shared account, and none of them reads the cart.
 
 **API tests use their own throwaway accounts, never the shared one.** `tests/api/` calls the public
-API directly through Playwright's `request` fixture, wrapped by a small client per resource area in
-`utils/apiClients/`. Nothing there depends on `setup` or on a browser at all.
+API through a small client per resource area in `utils/apiClients/`, built on Playwright's `request`
+and delivered as a fixture, `accountApi` or `catalogApi`, the way a page object is. A case takes
+`request` itself only to send raw HTTP the client does not expose. Nothing there depends on `setup`
+or on a browser at all. The same client fixtures serve the functional and visual cases that check a
+page against an endpoint or reach a state through one.
 
 **Two headers on every spec.** `// spec:` points at the plan the cases come from, which is how the
 dashboard links a result back to its justification. `// seed:` names the seed spec the environment
 is bootstrapped from. Both are the header format Playwright's own generator agent emits, so a
 generated file and a hand-written one are indistinguishable.
 
-**Third party noise is blocked rather than tolerated.** Advertising, analytics and consent
-management hosts are aborted at the route level. None of it is the product under test, and all of it
-injects layout shifts that would make visual comparison meaningless.
+**Third party noise is blocked rather than tolerated.** The fixture keeps an allowlist: the
+application's own host and the two Google Fonts hosts its stylesheets use. Every other request,
+advertising, analytics and consent management included, is aborted at the route level. An allowlist,
+because a blocklist only covers the hosts someone thought to name. None of it is the product under
+test, and all of it injects layout shifts that would make visual comparison meaningless.
 
 ## Visual Regression
 

@@ -130,6 +130,10 @@ await expect(productsPage.firstProductCard).toHaveScreenshot(
 4. Reach the target state through the page object.
 5. Capture.
 
+A precondition the capture does not show, such as an account that must already exist, is reached
+through a client fixture (`accountApi`) rather than the form, and named in the plan's Notes, as
+VR-16 does.
+
 `animations: "disabled"` is set globally in `playwright.config.ts`.
 
 ## Element vs Page Screenshots
@@ -207,9 +211,9 @@ await expect(page).toHaveScreenshot("home-hero.png", {
 });
 ```
 
-The banner itself never renders: the shared fixture aborts `fundingchoicesmessages`, the host that
-serves it, so VR specs should never see it. If one appears in a diff, something is loading that
-should be blocked, not a missing dismiss step.
+The banner itself never renders: the shared fixture aborts every host outside the product's
+allowlist, the banner's included, and removes the empty consent container that can still appear. If
+one shows in a diff, something is loading that should be blocked, not a missing dismiss step.
 
 ## Baseline Management
 

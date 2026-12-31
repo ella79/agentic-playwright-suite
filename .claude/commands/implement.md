@@ -10,8 +10,8 @@ Case to implement: $ARGUMENTS
 
 An `API-` case comes here too. The generator skips `generator_setup_page` for it, which has no page
 to set up, and verifies by fetching the endpoint through `browser_evaluate` instead. Its rules hold
-the rest: the client in `utils/apiClients/`, the import that keeps Allure labelling, `request` as the
-only fixture named.
+the rest: the client in `utils/apiClients/` reached through its fixture, the import that keeps Allure
+labelling, `request` only for raw HTTP.
 
 Requirements:
 

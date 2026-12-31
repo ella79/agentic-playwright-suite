@@ -41,8 +41,8 @@ default carries an inline `// VR:` comment naming the reason.
 
 ## Noise Control
 
-Ad, analytics, and consent-management requests are aborted at the route level by the shared fixture,
-so none of it needs masking. This is why the visual suite imports the project fixture rather than
+The shared fixture allows only the product's own hosts and aborts every other request at the route
+level, ads, analytics and consent management included, so none of it needs masking. This is why the visual suite imports the project fixture rather than
 Playwright's bare `test`. No case currently uses `mask` either: every account-shaped value on screen
 comes from the fixed literal profile of `buildAccount()` in `utils/testData.ts`, which the shared
 account and the own accounts of decision #7 both use,

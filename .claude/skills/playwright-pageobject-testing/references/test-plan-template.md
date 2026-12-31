@@ -35,7 +35,8 @@ Seed: `specs/seed.spec.ts`
 ## Locator Notes
 
 Only where the DOM forced a decision: an anchor without `href`, a control with no accessible name,
-a duplicated label. Each note says what was chosen and why.
+a duplicated label. Each note says what was chosen and why. A case that checks against an endpoint
+or reaches a state through one names the endpoint and the client method here.
 
 ## Out of Scope
 

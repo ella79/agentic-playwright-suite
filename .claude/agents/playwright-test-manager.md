@@ -114,12 +114,12 @@ W3 -- the division does not change for this suite.
 `utils/fixtures/testFixtures.ts`, not from `@playwright/test`, because `allureLabels` is an auto
 fixture there and a spec that bypasses it produces results the dashboard cannot group. It takes its
 data generators from `utils/testData.ts`, the same ones the functional suite uses. What it does not
-take is a page object: the eleven declared in that file are built only when a test names one, and an
-API case names `request` alone.
+take is a page object: the ten declared in that file are built only when a test names one, and an
+API case names its client fixture, `accountApi` or `catalogApi`, plus `request` only for raw HTTP.
 
 The borrowing runs the other way too, and that is the part to be careful with: the functional suite
-reaches for an API client in four of its files and the visual suite in one, to reach a state without
-driving the form that produces it. So a client is not private to `tests/api/`. Change a method's
+reaches for an API client in four of its files and the visual suite in one, to check the page against
+an endpoint or to reach a state without driving the form that produces it. So a client is not private to `tests/api/`. Change a method's
 signature and the specs that break are in all three suites, including ones the change never looked
 at.
 

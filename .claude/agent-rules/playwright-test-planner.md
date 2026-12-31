@@ -75,6 +75,12 @@ screenshot or a behaviour, and the endpoint is a source of truth it checks again
 page at all, whose assertion is the response, is the other thing, and that one belongs in the API
 plan.
 
+Before planning a functional or visual case, read `utils/apiClients/` and the fixtures. For every
+precondition the case does not itself prove (an account, a cart, an existing user), propose reaching
+it through an existing client method rather than the form, and name that method in Locator Notes.
+Use the form only when the form is what the case proves. If no client method covers a precondition,
+say so; adding one is an API-suite change, not this plan's.
+
 ## What every plan here must contain
 
 - Confirmed accessible names from the snapshot, so the generator does not re-explore
