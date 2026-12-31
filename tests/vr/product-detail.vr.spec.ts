@@ -45,10 +45,7 @@ test.describe("Visual regression - Product Detail Page", () => {
     await productDetailPage.reviewSubmitButton.click();
 
     // A clip, not an element screenshot, for the reason `pixelAlignedClip`
-    // gives: the tab wrapper measures 384.39 tall, so an element capture of it
-    // rounds to 385 pixels on one run and 386 on the next, and a size mismatch
-    // fails ahead of any comparison. VR-22 captures the same wrapper and is
-    // exposed to the same rounding; it has not flaked yet, which is luck.
+    // gives: the tab wrapper's height is fractional.
     const clip = await productDetailPage.pixelAlignedClip(
       productDetailPage.reviewSection,
     );

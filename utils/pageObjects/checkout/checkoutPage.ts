@@ -37,10 +37,6 @@ export class CheckoutPage extends BaseAppPage {
     this.placeOrderLink = page.getByRole("link", { name: "Place Order" });
   }
 
-  async addOrderComment(comment: string): Promise<void> {
-    await this.commentTextarea.fill(comment);
-  }
-
   async placeOrder(): Promise<void> {
     await this.placeOrderLink.click();
     // The same reason `CartPage.proceedToCheckout` waits: `waitForURL` waits

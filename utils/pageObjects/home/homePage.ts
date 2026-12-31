@@ -14,7 +14,6 @@ export class HomePage extends BaseAppPage {
   readonly categorySidebar: Locator;
   readonly brandsSidebar: Locator;
   readonly featuresItemsHeading: Locator;
-  readonly featuredProductsGrid: Locator;
   readonly productCards: Locator;
   readonly recommendedItemsHeading: Locator;
   readonly recommendedItemsSection: Locator;
@@ -64,11 +63,7 @@ export class HomePage extends BaseAppPage {
     this.featuresItemsHeading = page.getByRole("heading", {
       name: "Features Items",
     });
-    // CSS: the grid is a layout wrapper with no role and no accessible
-    // name, so nothing semantic addresses it. It is a capture boundary, not
-    // something a user interacts with.
-    this.featuredProductsGrid = page.locator(".features_items");
-    // CSS: the cards are layout wrappers, like the grid holding them.
+    // CSS: the cards are layout wrappers with no role and no accessible name.
     this.productCards = page.locator(".features_items .product-image-wrapper");
     this.recommendedItemsHeading = page.getByRole("heading", {
       name: "recommended items",
@@ -182,11 +177,8 @@ export class HomePage extends BaseAppPage {
   }
 
   /**
-   * By href rather than accessible name, measured rather than assumed: a loose
-   * name finds one link for "Women" and "Kids" but two for "Men", which also
-   * matches inside "Women"; exact matching finds none of the three, because the
-   * name carries the panel's own layout whitespace. An anchored regex finds
-   * none either, so the name holds more than whitespace around the label.
+   * By href: a loose name for "Men" also matches "Women", and an exact or
+   * anchored name matches none, because the name carries layout whitespace.
    */
   getCategoryLink(parentCategory: "Women" | "Men" | "Kids"): Locator {
     return this.categorySidebar.locator(`a[href="#${parentCategory}"]`);

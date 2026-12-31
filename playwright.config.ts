@@ -86,9 +86,7 @@ export default defineConfig({
         ["json", { outputFile: "reports/results.json" }],
       ]
     : [
-        // Local reports are written per suite. Both suites used to share one
-        // folder, so running the visual suite overwrote the functional report
-        // and `test:e2e:report` opened the wrong one.
+        // One local report per suite, so one run never overwrites another's.
         ["html", { open: "never", outputFolder: `playwright-report${SUITE}` }],
         allureReporter,
         ["junit", { outputFile: `reports/junit/results${SUITE}.xml` }],

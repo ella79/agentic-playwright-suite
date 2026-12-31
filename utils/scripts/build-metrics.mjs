@@ -552,9 +552,7 @@ const html = `<!doctype html>
 
 <h2>Current run</h2>
 ${donut(
-  // A slice is a suite on an engine, so hovering it should say how that suite
-  // came out on that engine. It used to repeat the case count printed beside
-  // it in the legend, which is the one thing already on screen.
+  // A slice is a suite on an engine; hovering it says how that suite came out.
   suites.map((s) => ({
     label: label(s.name),
     value: s.total,

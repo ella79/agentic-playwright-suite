@@ -11,8 +11,6 @@ export class AccountInfoPage extends BaseAppPage {
   readonly addressInformationHeading: Locator;
   readonly accountForm: Locator;
   readonly titleMrsRadio: Locator;
-  readonly nameInput: Locator;
-  readonly emailInput: Locator;
   readonly passwordInput: Locator;
   readonly birthDaySelect: Locator;
   readonly birthMonthSelect: Locator;
@@ -38,8 +36,6 @@ export class AccountInfoPage extends BaseAppPage {
     // address. Scoped by action because the page carries more than one form.
     this.accountForm = page.locator('form[action="/signup"]');
     this.titleMrsRadio = page.getByLabel("Mrs.");
-    this.nameInput = page.getByLabel("Name *", { exact: true });
-    this.emailInput = page.getByLabel("Email *", { exact: true });
     this.passwordInput = page.getByLabel("Password *");
     // Test ids: the three date selects carry no label and no placeholder.
     this.birthDaySelect = page.getByTestId("days");

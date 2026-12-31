@@ -8,8 +8,6 @@ import { BaseComponentPage } from "../baseComponentPage";
 export class CheckoutGuardModal extends BaseComponentPage {
   readonly heading: Locator;
   readonly message: Locator;
-  readonly registerLoginLink: Locator;
-  readonly continueOnCartButton: Locator;
 
   constructor(page: Page) {
     // Bootstrap modal without a dialog role; identified by its id.
@@ -18,11 +16,5 @@ export class CheckoutGuardModal extends BaseComponentPage {
     this.message = this.root.getByText(
       "Register / Login account to proceed on checkout.",
     );
-    this.registerLoginLink = this.root.getByRole("link", {
-      name: "Register / Login",
-    });
-    this.continueOnCartButton = this.root.getByRole("button", {
-      name: "Continue On Cart",
-    });
   }
 }

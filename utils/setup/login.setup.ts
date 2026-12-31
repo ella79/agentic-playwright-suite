@@ -1,8 +1,5 @@
-// The shared `test`, not Playwright's bare one: without its `allureLabels`
-// auto-fixture, this project's one test carried no `parentSuite` label, so
-// Allure gave it its own top-level suite named "setup" — invisible until the
-// first real run of the consumer contract's `exact: true` check rejected it
-// outright as an unannounced suite. Verified live, in that run's own logs.
+// The shared `test`, not Playwright's bare one, so its `allureLabels`
+// auto-fixture files this setup under a known suite in the report.
 import { AccountApiClient } from "../apiClients/accountApiClient";
 import { test as setup } from "../fixtures/testFixtures";
 import { LoginPage } from "../pageObjects";

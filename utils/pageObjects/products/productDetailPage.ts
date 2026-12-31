@@ -76,10 +76,6 @@ export class ProductDetailPage extends BaseAppPage {
     );
   }
 
-  async setQuantity(quantity: number): Promise<void> {
-    await this.quantityInput.fill(String(quantity));
-  }
-
   async addToCart(): Promise<AddToCartModal> {
     await this.addToCartButton.click();
     const modal = new AddToCartModal(this.page);

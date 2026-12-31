@@ -39,6 +39,9 @@ interface PageObjects {
 interface Fixtures extends PageObjects {
   uniqueAccount: ActiveAccount;
   guestPage: Page;
+  guestHomePage: HomePage;
+  guestProductDetailPage: ProductDetailPage;
+  guestCartPage: CartPage;
   accountApi: AccountApiClient;
   catalogApi: CatalogApiClient;
 }
@@ -200,6 +203,19 @@ export const test = base.extend<Fixtures & { allureLabels: void }>({
     await hardenPage(page);
     await use(page);
     await context.close();
+  },
+
+  /** Page objects on `guestPage`, for the guest half of such a case. */
+  guestHomePage: async ({ guestPage }, use) => {
+    await use(new HomePage(guestPage));
+  },
+
+  guestProductDetailPage: async ({ guestPage }, use) => {
+    await use(new ProductDetailPage(guestPage));
+  },
+
+  guestCartPage: async ({ guestPage }, use) => {
+    await use(new CartPage(guestPage));
   },
 });
 

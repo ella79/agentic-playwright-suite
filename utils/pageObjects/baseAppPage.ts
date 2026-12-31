@@ -7,15 +7,9 @@ import {
 import { url } from "../url";
 
 /**
- * Every navigation below stops here rather than at Playwright's default, the
- * `load` event. `load` waits for every subresource, and one image the demo
- * host leaves unanswered holds it open for as long as the caller allows: of
- * the 58 requests the home page made in the WebKit run of #117, all but one
- * settled inside 3.4 seconds, and the product photo that never responded kept
- * the navigation waiting until the budget below expired — so the landmark that
- * decides whether the page arrived was never asserted once. A landmark is the
- * proof, the photography is not, and the cases that do need the images wait
- * for them through `waitForImagesLoaded`.
+ * Navigations stop at DOMContentLoaded, not `load`: the host can leave an image
+ * unanswered and hold `load` open. A landmark proves the page arrived; cases
+ * that need the images wait through `waitForImagesLoaded`.
  */
 const DOCUMENT_READY = "domcontentloaded" as const;
 
@@ -41,7 +35,6 @@ export abstract class BaseAppPage {
   readonly logoutLink: Locator;
   readonly deleteAccountLink: Locator;
   readonly loggedInAs: Locator;
-  readonly scrollUpButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -66,7 +59,6 @@ export abstract class BaseAppPage {
       name: "Delete Account",
     });
     this.loggedInAs = page.getByText("Logged in as");
-    this.scrollUpButton = page.locator("#scrollUp");
   }
 
   protected async goto(path: string, landmark: Locator): Promise<void> {
@@ -179,26 +171,12 @@ export abstract class BaseAppPage {
   /**
    * The clip rectangle for a capture of one element, snapped to whole pixels.
    *
-   * An element screenshot of this site cannot be made size-stable. Playwright
-   * derives its rectangle from the enclosing integer rect of the element's own
-   * box in *document* coordinates — `boundingBox().y` plus `window.scrollY` —
-   * so the image's height is `ceil(y + height) - floor(y)` and not a function
-   * of the height alone. Every box here is fractional: the review tab measures
-   * 384.39 tall and the recommended items strip 466-and-change, verified live
-   * at this suite's own viewport. The integer height therefore flips by one the
-   * moment those two fractions cross an integer together, and
-   * `toHaveScreenshot` rejects a size mismatch before it compares a single
-   * pixel, whatever `maxDiffPixelRatio` allows. VR-06 and VR-23 both failed on
-   * exactly one pixel of height and then passed on the retry.
-   *
-   * A clip is the way out, because Playwright only clamps a clip to the
-   * viewport and never rounds it: a rectangle of whole numbers produces an
-   * image of exactly those dimensions on every run. The height comes from
-   * `ceil(height)` on its own — deriving it from `ceil(y + height) - floor(y)`
-   * would reintroduce the dependency on position that this removes. What is
-   * left is that the content can sit up to a pixel off where the baseline holds
-   * it, since only the frame is snapped and not the page's own scroll, which is
-   * what the callers' thresholds cover.
+   * A whole-pixel clip for an element whose box is fractional. An element
+   * screenshot's height is `ceil(y + height) - floor(y)`, so it can differ by a
+   * pixel between runs, and `toHaveScreenshot` rejects a size mismatch before
+   * comparing. Playwright never rounds a clip, so whole numbers give the same
+   * size every run; `ceil(height)` alone keeps position out of it. The content
+   * may still sit a pixel off, which the callers' thresholds cover.
    */
   async pixelAlignedClip(locator: Locator): Promise<BoundingBox> {
     const box = await this.unionBoundingBox([locator]);
@@ -220,20 +198,7 @@ export abstract class BaseAppPage {
     };
   }
 
-  async scrollDownAndReturnToTop(): Promise<void> {
-    await this.page.mouse.wheel(0, 2500);
-    await this.scrollUpButton.click();
-  }
-
-  /**
-   * Both of these leave the page behind, so both wait for the one they reach,
-   * for the reason `CartPage.proceedToCheckout` gives: `waitForURL` waits for
-   * the load event, not only for the new address. Returning on the click alone
-   * handed the caller a page mid-navigation, and the assertion that followed
-   * then had the expect default to find content the host had not finished
-   * sending — TC-09 and TC-10 both failed that way, on a banner and a header
-   * link that were never missing, only late.
-   */
+  /** Both navigate away, so both wait for the page they reach to load. */
   async logout(): Promise<void> {
     await this.logoutLink.click();
     await this.page.waitForURL(new RegExp(`${url.login}$`));
