@@ -2,7 +2,6 @@
 // seed: specs/seed.spec.ts
 import { type Locator } from "@playwright/test";
 import { expect, test } from "../../../utils/fixtures/testFixtures";
-import { HomePage } from "../../../utils/pageObjects";
 import { buildAccount, products } from "../../../utils/testData";
 import { url } from "../../../utils/url";
 
@@ -69,7 +68,7 @@ test.describe("Home Page", () => {
   });
 
   test("TC-02: The header shows a different menu and account state for a guest and a signed-in visitor", async ({
-    guestPage,
+    guestHomePage,
     homePage,
   }) => {
     await test.step("the signed-in visitor's header shows the full menu and the account state", async () => {
@@ -87,22 +86,20 @@ test.describe("Home Page", () => {
     });
 
     await test.step("a guest's header offers the same menu, minus the signed-in-only links", async () => {
-      const guestHome = new HomePage(guestPage);
-
-      await guestHome.gotoHomePage();
-      await expect(guestHome.homeLink).toBeVisible();
-      await expect(guestHome.productsLink).toBeVisible();
-      await expect(guestHome.cartLink).toBeVisible();
-      await expect(guestHome.signupLoginLink).toBeVisible();
-      await expect(guestHome.testCasesLink).toBeVisible();
-      await expect(guestHome.apiTestingLink).toBeVisible();
+      await guestHomePage.gotoHomePage();
+      await expect(guestHomePage.homeLink).toBeVisible();
+      await expect(guestHomePage.productsLink).toBeVisible();
+      await expect(guestHomePage.cartLink).toBeVisible();
+      await expect(guestHomePage.signupLoginLink).toBeVisible();
+      await expect(guestHomePage.testCasesLink).toBeVisible();
+      await expect(guestHomePage.apiTestingLink).toBeVisible();
       // Verified live: Video Tutorials is present for a guest too, unlike
       // Logout and Delete Account.
-      await expect(guestHome.videoTutorialsLink).toBeVisible();
-      await expect(guestHome.contactUsLink).toBeVisible();
-      await expect(guestHome.logoutLink).toBeHidden();
-      await expect(guestHome.deleteAccountLink).toBeHidden();
-      await expect(guestHome.loggedInAs).toBeHidden();
+      await expect(guestHomePage.videoTutorialsLink).toBeVisible();
+      await expect(guestHomePage.contactUsLink).toBeVisible();
+      await expect(guestHomePage.logoutLink).toBeHidden();
+      await expect(guestHomePage.deleteAccountLink).toBeHidden();
+      await expect(guestHomePage.loggedInAs).toBeHidden();
     });
   });
 

@@ -1,7 +1,6 @@
 // spec: specs/vr-test-plans/cart-vr-test-plan.md
 // seed: specs/seed.spec.ts
 import { expect, test } from "../../utils/fixtures/testFixtures";
-import { CartPage, ProductDetailPage } from "../../utils/pageObjects";
 import { products } from "../../utils/testData";
 
 test.describe("Visual regression - Cart Page", () => {
@@ -28,20 +27,21 @@ test.describe("Visual regression - Cart Page", () => {
     });
   });
 
-  test("VR-27: Checkout guard modal", async ({ guestPage }) => {
-    const guestProductDetail = new ProductDetailPage(guestPage);
-    const guestCart = new CartPage(guestPage);
-
-    await guestProductDetail.gotoProductDetailPage(products.blueTop.id);
-    const modal = await guestProductDetail.addToCart();
+  test("VR-27: Checkout guard modal", async ({
+    guestPage,
+    guestCartPage,
+    guestProductDetailPage,
+  }) => {
+    await guestProductDetailPage.gotoProductDetailPage(products.blueTop.id);
+    const modal = await guestProductDetailPage.addToCart();
     await modal.viewCart();
 
-    const guardModal = await guestCart.proceedToCheckoutAsGuest();
+    const guardModal = await guestCartPage.proceedToCheckoutAsGuest();
     await expect(guardModal.message).toBeVisible();
 
-    const clip = await guestCart.unionBoundingBox([
-      guestCart.header,
-      guestCart.footer,
+    const clip = await guestCartPage.unionBoundingBox([
+      guestCartPage.header,
+      guestCartPage.footer,
     ]);
     await expect(guestPage).toHaveScreenshot("cart-checkout-guard.png", {
       clip,

@@ -24,14 +24,21 @@ test.describe("Visual regression - Product Detail Page", () => {
   });
 
   test("VR-22: Write Your Review form, default", async ({
+    page,
     productDetailPage,
   }) => {
     await productDetailPage.reviewSection.scrollIntoViewIfNeeded();
     await expect(productDetailPage.reviewNameInput).toBeVisible();
 
-    await expect(productDetailPage.reviewSection).toHaveScreenshot(
-      "product-detail-review-form.png",
+    // A clip, as in VR-23: the tab wrapper's height is fractional.
+    const clip = await productDetailPage.pixelAlignedClip(
+      productDetailPage.reviewSection,
     );
+    await expect(page).toHaveScreenshot("product-detail-review-form.png", {
+      clip,
+      // VR: only the frame is snapped, not the page's own scroll.
+      maxDiffPixelRatio: 0.03,
+    });
   });
 
   test("VR-23: Write Your Review form, validation", async ({

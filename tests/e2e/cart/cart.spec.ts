@@ -1,7 +1,6 @@
 // spec: specs/test-plans/cart-test-plan.md
 // seed: specs/seed.spec.ts
 import { expect, test } from "../../../utils/fixtures/testFixtures";
-import { CartPage, ProductDetailPage } from "../../../utils/pageObjects";
 import { products } from "../../../utils/testData";
 import { url } from "../../../utils/url";
 
@@ -55,18 +54,17 @@ test.describe("Cart Page", () => {
   test("TC-19: Proceeding to checkout differs for a guest and a signed-in visitor", async ({
     page,
     guestPage,
+    guestCartPage,
+    guestProductDetailPage,
     cartPage,
     productDetailPage,
   }) => {
     await test.step("a guest is guarded and kept on the cart page", async () => {
-      const guestProductDetail = new ProductDetailPage(guestPage);
-      const guestCart = new CartPage(guestPage);
-
-      await guestProductDetail.gotoProductDetailPage(products.blueTop.id);
-      const modal = await guestProductDetail.addToCart();
+      await guestProductDetailPage.gotoProductDetailPage(products.blueTop.id);
+      const modal = await guestProductDetailPage.addToCart();
       await modal.viewCart();
 
-      const guardModal = await guestCart.proceedToCheckoutAsGuest();
+      const guardModal = await guestCartPage.proceedToCheckoutAsGuest();
       await expect(guardModal.heading).toBeVisible();
       await expect(guardModal.message).toBeVisible();
       await expect(guestPage).toHaveURL(new RegExp(`${url.cart}$`));

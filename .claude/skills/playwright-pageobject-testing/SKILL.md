@@ -157,8 +157,7 @@ test.describe("Cart Page", () => {
 - Page objects arrive as fixtures, named in the test signature. Never `new SomePage(page)` in a
   spec, and never a `let po` assigned in `beforeEach`: the first repeats construction in every
   test, the second shares mutable state across them. Playwright's fixtures documentation is
-  explicit that fixtures replace both. The one exception is a page object built on `guestPage`,
-  the second, signed-out page a case compares against: no fixture can name that page twice.
+  explicit that fixtures replace both.
 - A `beforeEach` is for navigation shared by every case in the file, and it takes the page object
   as a fixture too.
 - Separate `test()` blocks for different scenarios or different page states. `test.step` for several
@@ -181,14 +180,15 @@ added product`, not `TC-05: Test cart`. Sentence case: the first letter capitali
 
 Everything a test needs arrives through `utils/fixtures/testFixtures.ts`.
 
-| Fixture                              | Provides                                                                                                                        |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `homePage`, `cartPage`, and the rest | One page object per surface, built for the tests that name it                                                                   |
-| `uniqueAccount`                      | A throwaway account created through the API, signed in through the login form, deleted through the API afterwards               |
-| `page`                               | Playwright's page with every host outside the product's allowlist aborted; in the cart specs, signed into an account of its own |
-| `guestPage`                          | A signed-out page with the same blocking as `page`, for a case that compares a guest with the signed-in visitor                 |
-| `accountApi`, `catalogApi`           | One API client per resource area, built on `request`, for any suite                                                             |
-| `request`                            | Playwright's own API request context, base-URL'd the same as `page` — only for a case that sends raw HTTP itself                |
+| Fixture                                                    | Provides                                                                                                                        |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `homePage`, `cartPage`, and the rest                       | One page object per surface, built for the tests that name it                                                                   |
+| `uniqueAccount`                                            | A throwaway account created through the API, signed in through the login form, deleted through the API afterwards               |
+| `page`                                                     | Playwright's page with every host outside the product's allowlist aborted; in the cart specs, signed into an account of its own |
+| `guestPage`                                                | A signed-out page with the same blocking as `page`, for a case that compares a guest with the signed-in visitor                 |
+| `guestHomePage`, `guestCartPage`, `guestProductDetailPage` | The same page objects built on `guestPage`, for that case's guest half                                                          |
+| `accountApi`, `catalogApi`                                 | One API client per resource area, built on `request`, for any suite                                                             |
+| `request`                                                  | Playwright's own API request context, base-URL'd the same as `page` — only for a case that sends raw HTTP itself                |
 
 A new page object gets a fixture in the same commit that adds the class. Fixtures are on demand, so
 an unused one costs nothing.
@@ -214,12 +214,12 @@ test.use({ storageState: { cookies: [], origins: [] } });
 
 at the top of the file. A case that needs _both_ identities at once — comparing what a guest sees
 against what a signed-in visitor sees, in one test — cannot use `test.use()` for that, since it sets
-the one context the whole test runs in; instead it takes the `guestPage` fixture:
+the one context the whole test runs in; instead it takes the guest page object fixtures, built on
+`guestPage`:
 
 ```typescript
-test("TC-02: ...", async ({ homePage, guestPage }) => {
-  const guestHome = new HomePage(guestPage);
-  // ...assert against homePage and guestHome
+test("TC-02: ...", async ({ homePage, guestHomePage }) => {
+  // ...assert against homePage and guestHomePage
 });
 ```
 
@@ -232,7 +232,7 @@ Every plan states which of the two its cases assume, in its Metadata table's `Pr
 `Login` for the shared signed-in default, `Guest` for a plan (or a single case inside one) that opts
 back out. `login-test-plan.md` and `signup-test-plan.md` are Guest for the whole file; `TC-02` in
 `home-test-plan.md`, `TC-19` in `cart-test-plan.md` and `VR-27` in `cart-vr-test-plan.md` take
-`guestPage` for their guest half. Everything else is Login.
+the guest page object fixtures for their guest half. Everything else is Login.
 
 The cart belongs to the account, so a case that changes it cannot share the shared account: the
 parallel CI jobs emptied each other's cart through it (decision #7 in `docs/decisions.md`). The
